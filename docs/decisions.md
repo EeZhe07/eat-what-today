@@ -17,7 +17,7 @@
 ## Data and cost
 
 - **Data check first:** about 30 real Google searches. If fewer than 80% of shops have opening hours and a phone number, find another source.
-- Stay inside Google's free searches (1,000 a month), with a hard limit of 30 a day set before anyone gets the link. 32 would just fit, but Google's count can be slightly off.
+- Stay inside Google's free searches (1,000 a month), with a hard limit of 30 a day once the free trial ends. 32 would just fit, but Google's count can be slightly off.
 - Before round B, compare Google's halal tags with about 20 shops known to be certified. If fewer than half are tagged, remove the halal switch. Hide it in round A if nobody needs it.
 
 ### Result, 23 December 2026
@@ -33,7 +33,8 @@ Agreed 23 December 2026. The app should cost nothing to run, so it doesn't need 
 
 - **Choosing the dish is free**, for any number of people. Only the shop list uses Google searches.
 - **When the day's searches run out,** people still get their dish, with a button that finds it on Google Maps. Those links are free. This already works.
-- **The daily limits stay on.** More users means more people sent to Google Maps, not a bigger bill. Raise a limit only after agreeing what it may cost: about US$35 for each extra 1,000 searches.
+- **During the free trial** there are no daily limits, and Google can't charge anything. See "When the trial ends".
+- **After the trial, the daily limits stay on.** More users means more people sent to Google Maps, not a bigger bill. Raise a limit only after agreeing what it may cost: about US$35 for each extra 1,000 searches.
 - **Room for about 60 regular users** before the searches run short. This is a guess: 2 lunches a week each, 2 searches a lunch.
 - **Hosting:** Vercel's free plan, which is for personal or non-commercial use. Earning anything probably means the paid plan, about US$20 a month.
 - **Earning money:** look again only after round B passes. Try tips first. Ads would bring in far less than the searches cost. Don't sell shops a higher place: Google doesn't allow its shop data in a directory or an advertising product.
@@ -44,14 +45,33 @@ How the app acts around the limit:
 - **Saved shops open in Google Maps** once their limit is reached. They show as "A place for satay", because Google doesn't let us keep shop names.
 - **The Saved screen looks up 3 shops at a time,** newest first, with a button for more. It used to look up all of them.
 
+### When the trial ends
+
+The trial started on 23 December 2026: US$300 of credit for 90 days, so until about 23 March 2027, or sooner if the credit runs out. Nothing is charged unless we upgrade or prepay. We couldn't set daily limits, and the trial seems to block it.
+
+When it ends, the shop list stops and the app sends people to Google Maps. To keep the shop list going, in this order:
+
+1. Take the key out of Vercel and deploy again.
+2. Upgrade the Google account.
+3. Set the daily limits: 30 for `SearchTextRequest per day`, 30 for `GetPlaceRequest per day`. They start at 75,000 and 125,000.
+4. Put the key back and deploy again.
+
+Until then, don't press "Upgrade" or "Activate full account".
+
 ## Before anyone gets the link
 
-1. Full Google account with billing. The current key is Google's demo key, for testing only.
-2. Daily limits in Google Cloud: 30 for Text Search, and a separate 30 for Place Details, which is used when a saved shop is reopened.
-3. Show the official Google Maps logo instead of the words, as Google prefers, and read its terms on privacy and terms-of-use pages.
-4. Sister's check: 44 dishes, the `signs` words, the Chinese wording.
-5. Someone who knows Kajang tries it and says which shops are wrong.
-6. Test on real phones. "Use my location" only works once the app has an https address.
+The first version online has real shops. We're not putting a made-up-shops version online first (agreed 23 December 2026).
+
+1. ~~Full Google account with billing.~~ Done: on the free trial, with the same key. One real search worked afterwards.
+2. ~~Daily limits in Google Cloud.~~ Moved to when the trial ends.
+3. ~~Limit the key to Places API (New) only.~~ Done.
+4. ~~Show the official Google Maps logo instead of the words.~~ Done, with Google's own file, unchanged. The words stay when a shop's details also come from someone else, as Google asks.
+5. Sister's check: 44 dishes, the `signs` words, the wording in both languages, including the privacy and terms page. The list is ready: https://claude.ai/artifact/6Eow7czJAzPvtnhPpPn7ui
+6. Someone who knows Kajang tries it and says which shops are wrong.
+7. Put it on Vercel, with the key added there by hand and `NEXT_PUBLIC_SAMPLE_SHOPS` left out.
+8. Test on real phones before sending the link. "Use my location" only works once the app has an https address.
+
+Done: a privacy and terms page with the notices Google asks for, a location notice next to "Use my location", and "Forget my location" in Settings. Written in plain words, not checked by a lawyer.
 
 ## Later or not now
 

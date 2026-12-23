@@ -169,7 +169,7 @@ export default function PickPage() {
               { label: t.chit.open, value: hoursText(shop, now, t), writeAt: 0.85 },
               { label: t.chit.near, value: distanceText(shop, travel, t), writeAt: 1.05, wrap: true },
             ]}
-            foot={<GoogleCredit shops={[shop]} />}
+            foot={<GoogleCredit shops={[shop]} className="rotate-1" />}
             className="flex flex-col-reverse gap-3 pt-6"
           >
             <div className="flex items-center gap-4">
