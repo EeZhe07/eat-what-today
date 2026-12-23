@@ -176,6 +176,7 @@ export const zh: Strings = {
     save: "收藏这家店",
     saved: "已收藏",
     missing: "找不到这家店了。",
+    onMaps: "在 Google 地图打开",
   },
   pick: {
     loading: "正在帮你选",
@@ -229,6 +230,8 @@ export const zh: Strings = {
     empty: "这里还是空的。",
     emptySub: "看到喜欢的菜或店，点“收藏”就会放在这里。",
     find: "找店家",
+    placeFor: (dish) => `吃${dish}的店`,
+    more: "显示更多店",
     remove: "移除",
   },
   set: {

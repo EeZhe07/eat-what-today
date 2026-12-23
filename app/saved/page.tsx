@@ -10,10 +10,14 @@ import { SampleTag } from "@/components/ShopFacts";
 import { getDish } from "@/lib/dishes";
 import { dishName, hoursText, problemText } from "@/lib/format";
 import { ANY_BUDGET, dietProblem } from "@/lib/matchDishes";
+import { shopUrl } from "@/lib/mapsLinks";
 import { places, problemOf, type Problem } from "@/lib/places";
-import { EMPTY_ORDER, toggle, update, useReady, useStore, useT } from "@/lib/store";
+import { EMPTY_ORDER, toggle, update, useReady, useStore, useT, wentToMaps } from "@/lib/store";
 import { klNow } from "@/lib/time";
 import type { Restaurant } from "@/lib/types";
+
+/** Google's names can't be kept on the phone, so each saved shop shown is one lookup. */
+const FEW = 3;
 
 export default function SavedPage() {
   const router = useRouter();
@@ -22,13 +26,15 @@ export default function SavedPage() {
   const { savedDishes, savedShops, place, travel, diet, lang } = useStore();
   // Null means Google no longer has it.
   const [shops, setShops] = useState<{ id: string; shop: Restaurant | Problem | null }[]>([]);
+  const [showing, setShowing] = useState(FEW);
   const [now] = useState(() => klNow());
 
   useEffect(() => {
     let current = true;
-    Promise.all(savedShops.map(async (id) => ({ id, shop: await places.get(id, place).catch(problemOf) }))).then((r) => current && setShops(r));
+    // Newest first, as those are the likeliest to be wanted.
+    Promise.all([...savedShops].reverse().slice(0, showing).map(async (id) => ({ id, shop: await places.get(id, place).catch(problemOf) }))).then((r) => current && setShops(r));
     return () => { current = false; };
-  }, [savedShops, place]);
+  }, [savedShops, showing, place]);
 
   const find = (id: string) => {
     update((s) => ({ order: { ...EMPTY_ORDER, cuisine: "any", budget: ANY_BUDGET, dishes: [id], seed: s.order.seed + 1 }, whereNext: "/results" }));
@@ -37,6 +43,7 @@ export default function SavedPage() {
 
   if (!ready) return <Header />;
   const dishes = savedDishes.flatMap((id) => getDish(id) ?? []);
+  const problem = shops.map((s) => s.shop).find((s) => typeof s === "string");
 
   return (
     <>
@@ -68,17 +75,24 @@ export default function SavedPage() {
           })}
         </ul>
         {shops.length > 0 && <h2 className="mt-7">{t.saved.shops}</h2>}
+        {problem && <p role="alert" className="mt-1 leading-snug">{t.trouble[problem]}</p>}
         <ul>
           {shops.map(({ id, shop: s }) => {
             const drop = () => update((x) => ({ savedShops: toggle(x.savedShops, id) }));
-            if (!s || typeof s === "string")
+            const dish = getDish(id.split("~")[0]);
+            if (!s || typeof s === "string") {
+              const title = dish ? t.saved.placeFor(dishName(dish, lang)) : t.saved.shops;
               return (
                 <li key={id} className="flex items-center gap-3 border-b border-marble-deep py-3">
-                  <p className="min-w-0 flex-1 leading-snug text-ink-soft">{s ? t.trouble[s] : t.shop.missing}</p>
-                  {!s && <button className="link px-1" onClick={drop}>{t.saved.remove}</button>}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-lg font-bold leading-tight">{title}</p>
+                    {!s && <p className="leading-snug text-ink-soft">{t.shop.missing}</p>}
+                    {s && dish && <a href={shopUrl(dish, id)} target="_blank" rel="noreferrer" className="link" onClick={() => wentToMaps(dish.id, id)}>{t.shop.onMaps}</a>}
+                  </div>
+                  <button className="link px-1" aria-label={`${t.saved.remove} ${title}`} onClick={drop}>{t.saved.remove}</button>
                 </li>
               );
-            const dish = getDish(s.dishId);
+            }
             return (
             <li key={s.id} className="flex items-center gap-3 border-b border-marble-deep py-3">
               <Link href={`/place/${encodeURIComponent(s.id)}`} className="min-w-0 flex-1">
@@ -91,6 +105,9 @@ export default function SavedPage() {
             );
           })}
         </ul>
+        {shops.length > 0 && savedShops.length > showing && (
+          <button className="btn btn-quiet mt-4 w-full" onClick={() => setShowing(showing + FEW)}>{t.saved.more}</button>
+        )}
         <div className="mt-3"><GoogleCredit shops={shops.flatMap(({ shop }) => (shop && typeof shop !== "string" ? [shop] : []))} /></div>
       </main>
     </>

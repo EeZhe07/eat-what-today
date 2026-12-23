@@ -5,7 +5,7 @@ import { ANY_BUDGET } from "./matchDishes";
 import { HALAL_SWITCH, SAMPLE_SHOPS } from "./config";
 import { readShopId } from "./shopId";
 import { STRINGS } from "./strings";
-import { restingDishes, type Visit } from "./taste";
+import { addVisit, restingDishes, type Visit } from "./taste";
 import type { Avoid, Budget, Cuisine, Diet, Flavour, Lang, LatLng, Travel, Verdict } from "./types";
 
 export interface Place extends LatLng {
@@ -159,12 +159,13 @@ export const toggle = <T,>(list: T[], item: T): T[] =>
 export function decide(dishId: string, shopId: string, how: How) {
   update((s) => ({
     decision: { dishId, shopId, how },
-    // Tapping Directions then Call for the same shop is still one visit.
-    history: [
-      { dishId, shopId, at: Date.now() },
-      ...s.history.filter((h, i) => !(i === 0 && !h.verdict && h.shopId === shopId)),
-    ].slice(0, 100),
+    history: addVisit(s.history, { dishId, shopId, at: Date.now() }),
   }));
+}
+
+/** We couldn't show the shop, so they went to Google Maps for it. That settles the dish too. */
+export function wentToMaps(dishId: string, shopId?: string) {
+  update((s) => ({ history: addVisit(s.history, { dishId, shopId, at: Date.now(), onMaps: true }) }));
 }
 
 /** The answer to "Did you eat it?" "Didn't go" means it never happened. */

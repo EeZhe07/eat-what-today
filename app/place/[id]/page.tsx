@@ -50,7 +50,7 @@ export default function PlacePage() {
 
   if (problem) {
     const wanted = getDish(readShopId(id)?.dishId ?? "");
-    return (<><Header /><main className="px-5"><h1>{t.trouble.title}</h1><Trouble problem={problem} dishes={wanted ? [wanted] : []} retry={() => setTries(tries + 1)} /></main></>);
+    return (<><Header /><main className="px-5"><h1>{t.trouble.title}</h1><Trouble problem={problem} dishes={wanted ? [wanted] : []} shopId={id} retry={() => setTries(tries + 1)} /></main></>);
   }
 
   if (shop === undefined) return (<><Header /><p role="status" className="px-5 text-lg">{t.results.loading}</p></>);

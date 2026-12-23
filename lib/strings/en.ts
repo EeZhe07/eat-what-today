@@ -193,6 +193,7 @@ export const en = {
     save: "Save shop",
     saved: "Saved",
     missing: "This shop isn't available any more.",
+    onMaps: "Open on Google Maps",
   },
   pick: {
     loading: "Picking",
@@ -246,6 +247,8 @@ export const en = {
     empty: "Nothing here yet.",
     emptySub: "Tap Save on any dish or shop and it will wait for you here.",
     find: "Find shops",
+    placeFor: (dish: string) => `A place for ${dish.toLowerCase()}`,
+    more: "Show more shops",
     remove: "Remove",
   },
   set: {

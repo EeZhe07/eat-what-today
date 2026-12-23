@@ -5,7 +5,7 @@ import { customDish, DISHES, getDish, saysDish } from "@/lib/dishes";
 import { hoursText, priceText, ratingText } from "@/lib/format";
 import { toShop, weekHours, type GooglePlace } from "@/lib/google";
 import { justPick } from "@/lib/justPick";
-import { directionsUrl, phoneUrl } from "@/lib/mapsLinks";
+import { directionsUrl, phoneUrl, shopUrl } from "@/lib/mapsLinks";
 import { ANY_BUDGET } from "@/lib/matchDishes";
 import { googlePlaces, PlacesError } from "@/lib/places";
 import { rankRestaurants, topShops } from "@/lib/rankRestaurants";
@@ -152,6 +152,10 @@ describe("links", () => {
     const url = new URL(directionsUrl(full({ displayName: { text: "A&B 鸡饭" } }), { way: "train", driveKm: 5 }));
     expect(Object.fromEntries(url.searchParams)).toEqual({ api: "1", destination: "A&B 鸡饭", destination_place_id: ID, travelmode: "transit" });
     expect(phoneUrl("03-1234 5678")).toBe("tel:0312345678");
+  });
+  it("open one shop by its id when we can't show it ourselves", () => {
+    const url = new URL(shopUrl(getDish("satay")!, makeShopId("satay", ID)));
+    expect(Object.fromEntries(url.searchParams)).toEqual({ api: "1", query: "Satay", query_place_id: ID });
   });
 });
 

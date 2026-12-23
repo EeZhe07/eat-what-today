@@ -17,4 +17,9 @@ export function searchUrl(dish: Dish, place: Place | null): string {
   return `https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query: `${dish.en} ${near}` })}`;
 }
 
+/** One shop we can't show ourselves. Google finds it by its id, or searches for the dish if the id is gone. */
+export function shopUrl(dish: Dish, shopId: string): string {
+  return `https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query: dish.en, query_place_id: shopKey(shopId) })}`;
+}
+
 export const phoneUrl = (phone: string) => `tel:${phone.replace(/[^\d+]/g, "")}`;

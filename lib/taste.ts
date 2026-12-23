@@ -4,9 +4,11 @@ import type { Verdict } from "./types";
 
 export interface Visit {
   dishId: string;
-  /** Missing on entries saved by the first prototype. */
+  /** Missing when they went to find a shop on Google Maps themselves. */
   shopId?: string;
   at: number;
+  /** Set when all we know is that they looked on Google Maps. */
+  onMaps?: true;
   /** Not set until the person answers "Did you eat it?" */
   verdict?: Verdict;
 }
@@ -26,6 +28,18 @@ export function visitToAsk(history: Visit[], now: number): Visit | null {
   if (!last || last.verdict) return null;
   const age = now - last.at;
   return age >= HOUR && age <= WEEK ? last : null;
+}
+
+/**
+ * Adds the newest choice. Tapping Directions then Call for the same shop is still one
+ * visit. So is looking up a few things on Google Maps in a row: only the last one counts.
+ */
+export function addVisit(history: Visit[], visit: Visit): Visit[] {
+  const last = history[0];
+  const sameTrip =
+    last && !last.verdict &&
+    ((last.dishId === visit.dishId && last.shopId === visit.shopId) || (last.onMaps && visit.at - last.at < HOUR));
+  return [visit, ...history.slice(sameTrip ? 1 : 0)].slice(0, 100);
 }
 
 /** Dishes not to repeat yet. */
