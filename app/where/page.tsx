@@ -5,14 +5,12 @@ import { useState } from "react";
 import { Header } from "@/components/Header";
 import areas from "@/data/areas.json";
 import { placeName } from "@/lib/format";
-import { distanceKm } from "@/lib/geo";
+import { distanceKm, KL, KLANG_VALLEY_KM } from "@/lib/geo";
 import { update, useStore, useT, type State } from "@/lib/store";
 import { DRIVE_KM } from "@/lib/travel";
 import type { Way } from "@/lib/types";
 
 const WAYS: Way[] = ["walk", "train", "drive"];
-const KL = { lat: 3.139, lng: 101.6869 };
-const KLANG_VALLEY_KM = 60;
 
 export default function WherePage() {
   const router = useRouter();

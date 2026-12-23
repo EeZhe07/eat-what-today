@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 import { ANY_BUDGET } from "./matchDishes";
+import { HALAL_SWITCH, SAMPLE_SHOPS } from "./config";
+import { readShopId } from "./shopId";
 import { STRINGS } from "./strings";
 import { restingDishes, type Visit } from "./taste";
 import type { Avoid, Budget, Cuisine, Diet, Flavour, Lang, LatLng, Travel, Verdict } from "./types";
@@ -84,6 +86,20 @@ let state = DEFAULT;
 let loaded = false;
 const listeners = new Set<() => void>();
 
+/** Drops what the prototype left behind: made-up shops, and a halal switch nobody can now turn off. */
+function tidy(s: State): State {
+  const real = (id: string) => SAMPLE_SHOPS || !!readShopId(id);
+  return {
+    ...s,
+    diet: HALAL_SWITCH ? s.diet : { ...s.diet, halal: false },
+    pick: s.pick && real(s.pick.shopId) ? s.pick : null,
+    decision: s.decision && real(s.decision.shopId) ? s.decision : null,
+    savedShops: s.savedShops.filter(real),
+    // A visit to a made-up shop never happened.
+    history: s.history.filter((v) => !v.shopId || real(v.shopId)),
+  };
+}
+
 function load() {
   if (loaded || typeof window === "undefined") return;
   loaded = true;
@@ -92,7 +108,7 @@ function load() {
     const saved = raw ? (JSON.parse(raw) as Partial<State>) : {};
     // First visit: follow the phone's language. After that, the person's own choice wins.
     const lang: Lang = saved.lang ?? (navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en");
-    state = { ...DEFAULT, ...saved, lang };
+    state = tidy({ ...DEFAULT, ...saved, lang });
   } catch {
     // Private mode or damaged data: start fresh.
   }

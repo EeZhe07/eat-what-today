@@ -2,7 +2,7 @@
 
 For people who can't decide what to eat. Tap once and get one lunch you can get to, or answer a few quick questions and choose from a short list. English and 中文.
 
-**Status: prototype.** All restaurants are made up and marked "Sample". Nothing is connected to Google yet.
+**Status: real shops, on this computer only.** Shops come live from Google Maps. Not online yet; see "Before anyone gets the link" in `docs/decisions.md`.
 
 ## Run it
 
@@ -11,21 +11,30 @@ npm install
 npm run dev
 ```
 
+It needs a Google key: create `.env.local` with the line `GOOGLE_MAPS_API_KEY=your-key`. That file never goes to GitHub, and the key never reaches the browser.
+
 Then open http://localhost:3000. Other commands: `npm test`, `npm run typecheck`, `npm run build`.
+
+To work on the screens without using up searches, add the line `NEXT_PUBLIC_SAMPLE_SHOPS=1` to `.env.local` and restart. Shops are then made up and marked "Sample". Tests always use made-up shops.
+
+To check how good Google's shop data is, run `npm run data-check -- --one` (1 search) and `npm run data-check` (30 searches). It prints totals only and saves nothing.
 
 ## Where things are
 
 | | |
 |---|---|
-| `data/dishes.json` | The 44 dishes: names, prices, flavours, usual ingredients |
+| `data/dishes.json` | The 44 dishes: names, prices, flavours, usual ingredients. `signs` are words in a shop's name that suggest it really sells the dish |
 | `lib/strings/en.ts`, `zh.ts` | Every word the app shows |
 | `lib/matchDishes.ts` | Which dishes get suggested. Diet and allergy rules always win |
 | `lib/taste.ts` | What "Did you eat it?" changes |
 | `lib/travel.ts` | Walk, MRT/LRT and drive distances |
-| `lib/places.ts` | Where shops come from. Sample shops now, Google later |
+| `lib/places.ts` | Where shops come from, and remembering answers during one visit |
+| `lib/google.ts` | Turning Google's answer into our shops: hours, prices, holidays |
+| `app/api/shops/` | Our server's part. The only place that uses the Google key |
+| `lib/config.ts` | Switches: made-up shops, halal |
 | `lib/rankRestaurants.ts` | Filtering and ordering shops |
 | `docs/decisions.md` | What we agreed and why |
 
 Ingredient, pork and allergy information is general knowledge and has **not** been checked yet. Check all 44 dishes before anyone relies on it.
 
-Station and area positions are approximate and typed by hand, for the prototype only.
+Stations come from data.gov.my (Prasarana GTFS, CC BY 4.0). Area positions are approximate and typed by hand.

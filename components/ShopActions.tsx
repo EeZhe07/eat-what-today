@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { decide, useT, type How } from "@/lib/store";
+import { directionsUrl, phoneUrl } from "@/lib/mapsLinks";
+import { decide, useStore, useT, type How } from "@/lib/store";
 import type { Restaurant } from "@/lib/types";
 
 async function copy(text: string): Promise<boolean> {
@@ -26,6 +27,7 @@ async function copy(text: string): Promise<boolean> {
 export function ShopActions({ shop }: { shop: Restaurant }) {
   const router = useRouter();
   const t = useT();
+  const { travel } = useStore();
   const act = async (how: How) => {
     const ok = how !== "delivery" || (await copy(shop.name));
     decide(shop.dishId, shop.id, how);
@@ -33,8 +35,9 @@ export function ShopActions({ shop }: { shop: Restaurant }) {
   };
   return (
     <div className="grid grid-cols-2 gap-3">
-      <button className={`btn btn-main ${shop.phone ? "" : "col-span-2"}`} onClick={() => act("directions")}>{t.shop.directions}</button>
-      {shop.phone && <button className="btn btn-quiet" onClick={() => act("call")}>{t.shop.call}</button>}
+      {/* Made-up shops have nowhere to go, so their buttons only move on to the next screen. */}
+      <a href={shop.sample ? "#" : directionsUrl(shop, travel)} target={shop.sample ? undefined : "_blank"} rel="noreferrer" className={`btn btn-main ${shop.phone ? "" : "col-span-2"}`} onClick={() => act("directions")}>{t.shop.directions}</a>
+      {shop.phone && <a href={shop.sample ? "#" : phoneUrl(shop.phone)} className="btn btn-quiet" onClick={() => act("call")}>{t.shop.call}</a>}
       <button className="btn btn-quiet col-span-2" onClick={() => act("delivery")}>{t.shop.copy}</button>
     </div>
   );

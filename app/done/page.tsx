@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { GoogleCredit } from "@/components/GoogleCredit";
 import { Header } from "@/components/Header";
 import { Slip } from "@/components/OrderChit";
 import { Plate } from "@/components/Plate";
 import { getDish } from "@/lib/dishes";
 import { dishName, hoursText } from "@/lib/format";
+import { directionsUrl, searchUrl } from "@/lib/mapsLinks";
 import { places } from "@/lib/places";
 import { useReady, useStore, useT } from "@/lib/store";
 import { klNow } from "@/lib/time";
@@ -15,20 +17,17 @@ import type { Restaurant } from "@/lib/types";
 export default function DonePage() {
   const ready = useReady();
   const t = useT();
-  const { decision, place, lang } = useStore();
+  const { decision, place, travel, lang } = useStore();
   const [shop, setShop] = useState<Restaurant | null>(null);
   const [now] = useState(() => klNow());
 
   useEffect(() => {
-    if (decision) places.get(decision.shopId, place).then(setShop);
+    if (decision) places.get(decision.shopId, place).then(setShop, () => setShop(null));
   }, [decision, place]);
 
   const dish = decision && getDish(decision.dishId);
   if (!ready || !dish || !shop)
     return (<><Header /><main className="px-5"><Link href="/" className="btn btn-main mt-5">{t.done.home}</Link></main></>);
-
-  const near = !place || place.gps ? "near me" : `near ${place.label}`;
-  const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${dish.en} ${near}`)}`;
 
   return (
     <>
@@ -43,6 +42,7 @@ export default function DonePage() {
               { label: t.chit.shop, value: shop.name },
               { label: t.chit.open, value: hoursText(shop, now, t) },
             ]}
+            foot={<GoogleCredit shops={[shop]} />}
           />
           <div className="absolute bottom-3 left-5"><Plate dish={dish} size={56} /></div>
           <span className="stamp">{t.done.stamp}</span>
@@ -52,10 +52,11 @@ export default function DonePage() {
             {window.location.hash === "#type" ? t.done.copyFail(shop.name) : t.done.copied(shop.name)}
           </p>
         )}
+        {!shop.sample && <a href={directionsUrl(shop, travel)} target="_blank" rel="noreferrer" className="link self-start">{t.done.again}</a>}
         {shop.sample && (
           <>
             <p className="leading-snug">{t.done.sample}</p>
-            <a href={maps} target="_blank" rel="noreferrer" className="link self-start">{t.done.real}</a>
+            <a href={searchUrl(dish, place)} target="_blank" rel="noreferrer" className="link self-start">{t.done.real}</a>
           </>
         )}
         <Link href="/" className="btn btn-main mt-auto">{t.done.home}</Link>

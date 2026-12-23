@@ -26,7 +26,8 @@ export type OpenStatus =
   | { open: false; opensDay: number | null; opens: number | null };
 
 /** Handles shops that close after midnight by also checking yesterday's hours. */
-export function openStatus(hours: Period[][], now: { day: number; minute: number }): OpenStatus {
+export function openStatus(hours: Period[][] | null, now: { day: number; minute: number }): OpenStatus {
+  if (!hours) return { open: false, opensDay: null, opens: null };
   const yesterday = (now.day + 6) % 7;
   const live = [
     ...hours[now.day].filter((p) => now.minute >= p.open && now.minute < p.close).map((p) => p.close - now.minute),

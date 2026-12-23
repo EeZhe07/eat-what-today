@@ -2,9 +2,7 @@ import { describe, expect, it } from "vitest";
 import areas from "@/data/areas.json";
 import { DISHES, getDish } from "@/lib/dishes";
 import { distanceText, dishLine, dishName, placeName, problemText, travelText } from "@/lib/format";
-import { justPick } from "@/lib/justPick";
 import { ANY_BUDGET, dietProblem, matchDishes, pickOne, type DishQuery } from "@/lib/matchDishes";
-import { places } from "@/lib/places";
 import { seeded } from "@/lib/random";
 import { nearestShop, passes, type ShopFilter } from "@/lib/rankRestaurants";
 import { STRINGS } from "@/lib/strings";
@@ -12,6 +10,7 @@ import { badShops, restingDishes, tasteScore, visitToAsk, type Visit } from "@/l
 import { openStatus } from "@/lib/time";
 import { reach, TRAIN_KM, WALK_KM } from "@/lib/travel";
 import type { Diet } from "@/lib/types";
+import { justPick, places } from "./sample";
 
 const kajang = areas.find((a) => a.name === "Kajang")!;
 const free: Diet = { noPork: false, vegetarian: false, halal: false, allergies: [] };

@@ -1,4 +1,5 @@
 import { getDish } from "./dishes";
+import { shopKey } from "./shopId";
 import type { Verdict } from "./types";
 
 export interface Visit {
@@ -32,10 +33,13 @@ export function restingDishes(history: Visit[], now: number): string[] {
   return history.filter((v) => now - v.at < (v.verdict === "bad" ? REST : WEEK)).map((v) => v.dishId);
 }
 
-/** Shops that got a thumbs down as their latest answer. */
+/** Shops that got a thumbs down as their latest answer, for any dish. */
 export function badShops(history: Visit[]): string[] {
   const latest = new Map<string, Verdict>();
-  for (const v of history) if (v.shopId && v.verdict && !latest.has(v.shopId)) latest.set(v.shopId, v.verdict);
+  for (const v of history) {
+    const key = v.shopId && shopKey(v.shopId);
+    if (key && v.verdict && !latest.has(key)) latest.set(key, v.verdict);
+  }
   return [...latest].filter(([, verdict]) => verdict === "bad").map(([id]) => id);
 }
 

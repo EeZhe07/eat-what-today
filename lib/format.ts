@@ -42,6 +42,7 @@ export const foodText = (o: Order, t: Strings) => o.typed || (o.cuisine ? t.cuis
 export const clock = (minute: number, t: Strings) => t.shop.clock(...hourMinute(minute));
 
 export function hoursText(r: Restaurant, now: { day: number; minute: number }, t: Strings): string {
+  if (!r.hours) return t.shop.noHours;
   const s = openStatus(r.hours, now);
   if (s.open) {
     if (s.allDay) return t.shop.openAll;
@@ -53,11 +54,12 @@ export function hoursText(r: Restaurant, now: { day: number; minute: number }, t
 }
 
 export const priceText = (r: Restaurant, t: Strings) => (r.price ? t.shop.price(...r.price) : t.shop.noPrice);
+export const ratingText = (r: Restaurant, t: Strings) => (r.reviews ? t.shop.rating(r.rating, r.reviews) : t.shop.noRating);
 
 /** How far, in the terms that matter for how they're going. */
 export function distanceText(r: Restaurant, travel: Travel | null, t: Strings): string {
   if (travel?.way === "walk" && r.distanceKm <= 1.5) return t.shop.onFoot(walkMinutes(r.distanceKm * 1000));
-  const parts = [t.shop.distance(r.distanceKm)];
+  const parts = Number.isFinite(r.distanceKm) ? [t.shop.distance(r.distanceKm)] : [];
   if (r.station && travel?.way !== "drive") parts.push(t.shop.walk(walkMinutes(r.station.metres), r.station.name));
   return parts.join(t.comma);
 }
