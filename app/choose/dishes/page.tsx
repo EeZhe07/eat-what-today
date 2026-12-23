@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
+import { DishPicture } from "@/components/DishPicture";
 import { Header } from "@/components/Header";
 import { OrderChit } from "@/components/OrderChit";
-import { Plate } from "@/components/Plate";
 import { customDish, getDish } from "@/lib/dishes";
 import { dishLine, dishName, dishOtherName, likedText, problemText } from "@/lib/format";
 import { ANY_BUDGET, dietProblem, findByText, LIST_SIZE, matchDishes, type DishMatch } from "@/lib/matchDishes";
@@ -113,7 +113,7 @@ export default function DishesPage() {
               <li key={dish.id} className={`relative -mx-2 border-b border-marble-deep px-2 py-3 ${on ? "bg-white" : ""}`}>
                 <button className="absolute inset-0" role="checkbox" aria-checked={on} aria-label={name} disabled={full} onClick={() => tick(dish.id)} />
                 <div className={`pointer-events-none flex gap-3 ${full ? "opacity-55" : ""}`}>
-                  <Plate dish={dish} />
+                  <DishPicture dish={dish} size={80} />
                   <div className="min-w-0 flex-1">
                     <h2 className="text-xl leading-tight">
                       {name} {other && <span lang={lang === "zh" ? "en" : "zh-Hans"} className="inline-block text-base font-medium text-ink-soft">{other}</span>}
