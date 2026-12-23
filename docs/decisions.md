@@ -5,6 +5,7 @@
 - **Promise:** tap once, get one lunch you can get to, never something you can't or don't want to eat.
 - **For:** one person, weekday lunch out, Klang Valley. Delivery is a small extra.
 - **Focus:** choosing the food. The shop part only has to be good enough.
+- **Dai chow (煮炒) is in the list** even though it suits a group better (agreed 23 December 2026). The app is still for one person, so its price is for one. We search Google for "煮炒": around Sepang that found 9 shops within 10 km, and "Chinese dai chow restaurant" found 2.
 - **"How are you going?"** replaces the distance question: walk (1 km), MRT/LRT (shops near a station, up to 10 km), drive (5, 10, 20 km or further).
 - **Nothing close:** search only the ticked dishes, then show the nearest shop honestly. "Just pick for me" tries up to 4 dishes.
 - **"Did you eat it?"** is asked once, from an hour to a week later. A dish rests for a week, or a month after a thumbs down. "Just pick for me" also skips that shop from then on.
@@ -67,7 +68,7 @@ The first version online has real shops. We're not putting a made-up-shops versi
 2. ~~Daily limits in Google Cloud.~~ Moved to when the trial ends.
 3. ~~Limit the key to Places API (New) only.~~ Done.
 4. ~~Show the official Google Maps logo instead of the words.~~ Done, with Google's own file, unchanged. The words stay when a shop's details also come from someone else, as Google asks.
-5. Sister's check: 44 dishes, the `signs` words, the wording in both languages, including the privacy and terms page. The list is ready: https://claude.ai/artifact/6Eow7czJAzPvtnhPpPn7ui
+5. Sister's check: 45 dishes (the list below has 44, dai chow is missing), the `signs` words, the wording in both languages, including the privacy and terms page. The list is ready: https://claude.ai/artifact/6Eow7czJAzPvtnhPpPn7ui
 6. Someone who knows Kajang tries it and says which shops are wrong.
 7. ~~Put it on Vercel, with the key added there by hand and `NEXT_PUBLIC_SAMPLE_SHOPS` left out.~~ Done 23 December 2026: https://eat-what-today-six.vercel.app. Real shops load, and the key isn't in anything the site sends out. Merging into `main` puts a new version online.
 8. Test on real phones before sending the link. "Use my location" only works once the app has an https address.

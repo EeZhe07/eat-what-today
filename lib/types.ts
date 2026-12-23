@@ -10,6 +10,8 @@ export interface Dish {
   en: string;
   zh: string;
   ms: string;
+  /** What to ask Google for, when the English name finds the wrong shops. */
+  search?: string;
   cuisine: Cuisine | "other";
   kind: Kind;
   flavours: Flavour[];

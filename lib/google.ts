@@ -1,3 +1,4 @@
+import { searchWords } from "./dishes";
 import type { Dish, LatLng, Period, Restaurant } from "./types";
 import { makeShopId } from "./shopId";
 
@@ -39,7 +40,7 @@ export type Shop = Omit<Restaurant, "distanceKm" | "station" | "named"> & { kind
 
 export function searchBody(dish: Dish, near: LatLng, maxKm: number, openNow: boolean) {
   return {
-    textQuery: dish.en,
+    textQuery: searchWords(dish),
     languageCode: "en",
     regionCode: "MY",
     pageSize: 20,

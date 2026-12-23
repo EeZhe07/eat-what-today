@@ -18,6 +18,7 @@ const RICE: Record<string, RiceLook> = {
   "chicken-rice": { side: LEAF, top: "#e8c58a" },
   "claypot-chicken-rice": { rice: "#e3c492", side: BROWN, top: "#a85a2a" },
   "veg-mixed-rice": { side: LEAF, top: "#e08a3c" },
+  "dai-chow": { side: LEAF, top: BROWN },
   "nasi-lemak": { side: CHILLI },
   "nasi-kerabu": { rice: "#8fb4dc", side: LEAF, top: "#c98a3c" },
   "banana-leaf-rice": { side: GOLD, top: null, leaf: true },

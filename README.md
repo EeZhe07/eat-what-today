@@ -23,7 +23,7 @@ To check how good Google's shop data is, run `npm run data-check -- --one` (1 se
 
 | | |
 |---|---|
-| `data/dishes.json` | The 44 dishes: names, prices, flavours, usual ingredients. `signs` are words in a shop's name that suggest it really sells the dish |
+| `data/dishes.json` | The 45 dishes: names, prices, flavours, usual ingredients. `signs` are words in a shop's name that suggest it really sells the dish. `search` is what we ask Google for, when the English name finds the wrong shops |
 | `lib/strings/en.ts`, `zh.ts` | Every word the app shows |
 | `lib/matchDishes.ts` | Which dishes get suggested. Diet and allergy rules always win |
 | `lib/taste.ts` | What "Did you eat it?" changes |
@@ -35,6 +35,6 @@ To check how good Google's shop data is, run `npm run data-check -- --one` (1 se
 | `lib/rankRestaurants.ts` | Filtering and ordering shops |
 | `docs/decisions.md` | What we agreed and why |
 
-Ingredient, pork and allergy information is general knowledge and has **not** been checked yet. Check all 44 dishes before anyone relies on it.
+Ingredient, pork and allergy information is general knowledge and has **not** been checked yet. Check all 45 dishes before anyone relies on it.
 
 Stations come from data.gov.my (Prasarana GTFS, CC BY 4.0). Area positions are approximate and typed by hand.
