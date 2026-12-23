@@ -1,0 +1,77 @@
+import { STATION_WALK_M } from "./geo";
+import { openStatus } from "./time";
+import type { Budget, Restaurant } from "./types";
+
+export const RESULT_SIZE = 5;
+
+export interface ShopFilter {
+  maxKm: number;
+  nearStation: boolean;
+  openOnly: boolean;
+  /** Hide shops without a halal tag. */
+  halalOnly: boolean;
+  budget: Budget;
+  now: { day: number; minute: number };
+}
+
+/** A 4.9 from 8 people shouldn't beat a 4.6 from 900. */
+export function fairRating(rating: number, reviews: number): number {
+  const typical = 4;
+  const weight = 40;
+  return (rating * reviews + typical * weight) / (reviews + weight);
+}
+
+export function passes(r: Restaurant, f: ShopFilter): boolean {
+  if (r.distanceKm > f.maxKm) return false;
+  if (f.nearStation && !(r.station && r.station.metres <= STATION_WALK_M)) return false;
+  if (f.openOnly && !openStatus(r.hours, f.now).open) return false;
+  if (f.halalOnly && !r.halalTagged) return false;
+  return true;
+}
+
+function score(r: Restaurant, f: ShopFilter): number {
+  let s = fairRating(r.rating, r.reviews) * 2;
+  s -= Math.min(r.distanceKm, 25) * 0.12;
+  if (r.station) s += 0.2;
+  const status = openStatus(r.hours, f.now);
+  if (!status.open) s -= 3;
+  else if (status.minutesLeft < 45) s -= 1;
+  if (r.price && (r.price[0] >= f.budget.max || r.price[1] <= f.budget.min)) s -= 1.5;
+  return s;
+}
+
+/** Filters, sorts best first, and drops the same shop listed twice. */
+export function rankRestaurants(list: Restaurant[], f: ShopFilter): Restaurant[] {
+  const seen = new Set<string>();
+  return list
+    .filter((r) => passes(r, f))
+    .map((r) => ({ r, s: score(r, f) }))
+    .sort((a, b) => b.s - a.s)
+    .filter(({ r }) => !seen.has(r.id) && seen.add(r.id))
+    .map(({ r }) => r);
+}
+
+/** Best few overall, but every ticked dish gets its best shop in if there is one. */
+export function topShops(ranked: Restaurant[], size = RESULT_SIZE): Restaurant[] {
+  const keep = new Set<Restaurant>();
+  const dishes = new Set<string>();
+  for (const r of ranked) {
+    if (!dishes.has(r.dishId)) keep.add(r);
+    dishes.add(r.dishId);
+  }
+  for (const r of ranked) if (keep.size < size) keep.add(r);
+  return ranked.filter((r) => keep.has(r)).slice(0, size);
+}
+
+/**
+ * When nothing is within reach: the closest shop for a dish that passes every other
+ * filter. Uses the search we already paid for, so it costs nothing extra.
+ */
+export function nearestShop(list: Restaurant[], dishId: string, f: ShopFilter): Restaurant | null {
+  const rest = { ...f, maxKm: Infinity, nearStation: false };
+  return (
+    list
+      .filter((r) => r.dishId === dishId && passes(r, rest))
+      .sort((a, b) => a.distanceKm - b.distanceKm)[0] ?? null
+  );
+}

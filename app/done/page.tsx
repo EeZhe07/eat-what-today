@@ -1,0 +1,65 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { Header } from "@/components/Header";
+import { Slip } from "@/components/OrderChit";
+import { Plate } from "@/components/Plate";
+import { getDish } from "@/lib/dishes";
+import { dishName, hoursText } from "@/lib/format";
+import { places } from "@/lib/places";
+import { useReady, useStore, useT } from "@/lib/store";
+import { klNow } from "@/lib/time";
+import type { Restaurant } from "@/lib/types";
+
+export default function DonePage() {
+  const ready = useReady();
+  const t = useT();
+  const { decision, place, lang } = useStore();
+  const [shop, setShop] = useState<Restaurant | null>(null);
+  const [now] = useState(() => klNow());
+
+  useEffect(() => {
+    if (decision) places.get(decision.shopId, place).then(setShop);
+  }, [decision, place]);
+
+  const dish = decision && getDish(decision.dishId);
+  if (!ready || !dish || !shop)
+    return (<><Header /><main className="px-5"><Link href="/" className="btn btn-main mt-5">{t.done.home}</Link></main></>);
+
+  const near = !place || place.gps ? "near me" : `near ${place.label}`;
+  const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${dish.en} ${near}`)}`;
+
+  return (
+    <>
+      <Header />
+      <main className="flex flex-1 flex-col px-5 pb-6">
+        <h1 className="text-[2.75rem]">{t.done.title}</h1>
+        <div className="relative my-6 -rotate-1">
+          <Slip
+            className="pb-20"
+            lines={[
+              { label: t.chit.dish, value: dishName(dish, lang) },
+              { label: t.chit.shop, value: shop.name },
+              { label: t.chit.open, value: hoursText(shop, now, t) },
+            ]}
+          />
+          <div className="absolute bottom-3 left-5"><Plate dish={dish} size={56} /></div>
+          <span className="stamp">{t.done.stamp}</span>
+        </div>
+        {decision.how === "delivery" && (
+          <p role="status" className="mb-3 text-lg font-semibold leading-snug">
+            {window.location.hash === "#type" ? t.done.copyFail(shop.name) : t.done.copied(shop.name)}
+          </p>
+        )}
+        {shop.sample && (
+          <>
+            <p className="leading-snug">{t.done.sample}</p>
+            <a href={maps} target="_blank" rel="noreferrer" className="link self-start">{t.done.real}</a>
+          </>
+        )}
+        <Link href="/" className="btn btn-main mt-auto">{t.done.home}</Link>
+      </main>
+    </>
+  );
+}

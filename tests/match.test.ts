@@ -1,0 +1,93 @@
+import { describe, expect, it } from "vitest";
+import { DISHES, getDish } from "@/lib/dishes";
+import { ANY_BUDGET, BUDGETS, dietProblem, findByText, isAvoided, LIST_SIZE, matchDishes, pickOne, type DishQuery } from "@/lib/matchDishes";
+import { seeded } from "@/lib/random";
+import type { Allergy, Avoid, Diet } from "@/lib/types";
+
+const free: Diet = { noPork: false, vegetarian: false, halal: false, allergies: [] };
+const base: DishQuery = { cuisine: "any", budget: ANY_BUDGET, want: [], avoid: [], diet: free, meal: "lunch", random: seeded("t") };
+
+describe("dish list", () => {
+  it("has clean, unique entries", () => {
+    expect(new Set(DISHES.map((d) => d.id)).size).toBe(DISHES.length);
+    for (const d of DISHES) {
+      expect(d.price[0], d.id).toBeLessThan(d.price[1]);
+      expect(d.zh && d.ms && d.line && d.meals.length, d.id).toBeTruthy();
+      expect(d.flavours.length, d.id).toBeGreaterThan(0);
+    }
+  });
+  it("never calls a dish with meat or fish vegetarian", () => {
+    for (const d of DISHES.filter((x) => x.vegetarian))
+      expect(d.contains.some((c) => ["pork", "beef", "seafood"].includes(c)), d.id).toBe(false);
+  });
+});
+
+describe("exclusions always win", () => {
+  const diets: Diet[] = [
+    { ...free, noPork: true },
+    { ...free, halal: true },
+    { ...free, vegetarian: true },
+    ...(["peanut", "seafood", "egg", "dairy", "gluten", "soy"] as Allergy[]).map((a) => ({ ...free, allergies: [a] })),
+  ];
+  const avoids: Avoid[][] = [["noodles"], ["rice"], ["spicy"], ["soupy"], ["seafood", "beef"], ["dish:chicken-rice"]];
+
+  it("across every budget, cuisine, diet and 'not today' choice", () => {
+    for (const diet of diets)
+      for (const avoid of avoids)
+        for (const budget of BUDGETS)
+          for (const cuisine of ["any", "chinese", "western", "japanese"] as const)
+            for (const { dish } of matchDishes({ ...base, diet, avoid, budget, cuisine })) {
+              expect(dietProblem(dish, diet), dish.id).toBeNull();
+              expect(isAvoided(dish, avoid), dish.id).toBe(false);
+            }
+  });
+  it("no pork and halal both remove bak kut teh; halal also removes omakase", () => {
+    expect(dietProblem(getDish("bak-kut-teh")!, { ...free, noPork: true })).toBe("pork");
+    expect(dietProblem(getDish("omakase")!, { ...free, noPork: true })).toBeNull();
+    expect(dietProblem(getDish("omakase")!, { ...free, halal: true })).toBe("alcohol");
+  });
+  it("beats a craving", () => {
+    const out = matchDishes({ ...base, want: ["spicy"], avoid: ["spicy"] });
+    expect(out.every((m) => !m.dish.flavours.includes("spicy"))).toBe(true);
+  });
+});
+
+describe("matching", () => {
+  it("returns 6 to 8 dishes for every normal budget", () => {
+    for (const budget of BUDGETS) {
+      const n = matchDishes({ ...base, budget }).length;
+      expect(n, budget.id).toBeGreaterThanOrEqual(6);
+      expect(n, budget.id).toBeLessThanOrEqual(LIST_SIZE);
+    }
+  });
+  it("puts cravings first", () => {
+    const out = matchDishes({ ...base, want: ["sour"] });
+    expect(out.slice(0, 5).every((m) => m.dish.flavours.includes("sour"))).toBe(true);
+  });
+  it("labels dishes outside the budget", () => {
+    const out = matchDishes({ ...base, cuisine: "thai", budget: BUDGETS[4] });
+    expect(out.length).toBeGreaterThan(0);
+    expect(out.every((m) => m.offBudget === "cheaper")).toBe(true);
+  });
+  it("mixes cuisines when the answer was anything", () => {
+    const out = matchDishes(base);
+    expect(new Set(out.map((m) => m.dish.cuisine)).size).toBeGreaterThanOrEqual(4);
+  });
+});
+
+describe("typed text and just pick", () => {
+  it("finds dishes in three languages", () => {
+    expect(findByText("板面")[0].id).toBe("pan-mee");
+    expect(findByText(" Tom Yam ")[0].id).toBe("tom-yum");
+    expect(findByText("chicken").length).toBeGreaterThan(3);
+    expect(findByText("cendol")).toEqual([]);
+  });
+  it("just pick avoids recent dishes and stays in budget", () => {
+    const recent = ["nasi-lemak", "roti-canai", "thosai"];
+    for (let i = 0; i < 200; i++) {
+      const d = pickOne({ ...base, budget: BUDGETS[0], recent, random: seeded("p" + i) })!;
+      expect(recent).not.toContain(d.id);
+      expect(d.price[0]).toBeLessThan(15);
+    }
+  });
+});

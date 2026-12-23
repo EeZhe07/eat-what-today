@@ -1,0 +1,55 @@
+import { getDish } from "./dishes";
+import type { Verdict } from "./types";
+
+export interface Visit {
+  dishId: string;
+  /** Missing on entries saved by the first prototype. */
+  shopId?: string;
+  at: number;
+  /** Not set until the person answers "Did you eat it?" */
+  verdict?: Verdict;
+}
+
+const HOUR = 3600_000;
+const DAY = 24 * HOUR;
+export const WEEK = 7 * DAY;
+/** A bad plate rests for a month. One bad shop shouldn't ban nasi lemak forever. */
+const REST = 30 * DAY;
+
+/**
+ * The visit to ask about, if any. Only ever the latest one, only once they've had
+ * time to eat, and not after a week, when nobody remembers.
+ */
+export function visitToAsk(history: Visit[], now: number): Visit | null {
+  const last = history[0];
+  if (!last || last.verdict) return null;
+  const age = now - last.at;
+  return age >= HOUR && age <= WEEK ? last : null;
+}
+
+/** Dishes not to repeat yet. */
+export function restingDishes(history: Visit[], now: number): string[] {
+  return history.filter((v) => now - v.at < (v.verdict === "bad" ? REST : WEEK)).map((v) => v.dishId);
+}
+
+/** Shops that got a thumbs down as their latest answer. */
+export function badShops(history: Visit[]): string[] {
+  const latest = new Map<string, Verdict>();
+  for (const v of history) if (v.shopId && v.verdict && !latest.has(v.shopId)) latest.set(v.shopId, v.verdict);
+  return [...latest].filter(([, verdict]) => verdict === "bad").map(([id]) => id);
+}
+
+/** Small nudges from past answers: strongest for the dish itself, lighter for its cuisine. */
+export function tasteScore(history: Visit[]): (dishId: string) => number {
+  const dish: Record<string, number> = {};
+  const cuisine: Record<string, number> = {};
+  for (const v of history) {
+    if (!v.verdict) continue;
+    const sign = v.verdict === "good" ? 1 : -1;
+    dish[v.dishId] = (dish[v.dishId] ?? 0) + sign;
+    const c = getDish(v.dishId)?.cuisine;
+    if (c && c !== "other") cuisine[c] = (cuisine[c] ?? 0) + sign;
+  }
+  const clamp = (n: number, by: number) => Math.max(-by, Math.min(by, n));
+  return (id) => clamp((dish[id] ?? 0) * 1.5, 3) + clamp((cuisine[getDish(id)?.cuisine ?? ""] ?? 0) * 0.4, 1.2);
+}

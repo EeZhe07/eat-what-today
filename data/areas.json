@@ -1,0 +1,23 @@
+[
+  {"name": "Kajang", "lat": 2.993, "lng": 101.787, "zh": "加影"},
+  {"name": "Bangsar", "lat": 3.13, "lng": 101.671, "zh": "孟沙"},
+  {"name": "KLCC", "lat": 3.1579, "lng": 101.712, "zh": ""},
+  {"name": "Bukit Bintang", "lat": 3.1468, "lng": 101.7113, "zh": "武吉免登"},
+  {"name": "Chinatown (Petaling Street)", "lat": 3.1441, "lng": 101.698, "zh": "茨厂街"},
+  {"name": "Cheras", "lat": 3.1068, "lng": 101.726, "zh": "蕉赖"},
+  {"name": "Mont Kiara", "lat": 3.17, "lng": 101.652, "zh": "满家乐"},
+  {"name": "Kepong", "lat": 3.217, "lng": 101.637, "zh": "甲洞"},
+  {"name": "Setapak", "lat": 3.2, "lng": 101.72, "zh": "文良港"},
+  {"name": "Sri Petaling", "lat": 3.068, "lng": 101.693, "zh": "大城堡"},
+  {"name": "Petaling Jaya (Section 14)", "lat": 3.109, "lng": 101.636, "zh": "八打灵再也"},
+  {"name": "SS2", "lat": 3.118, "lng": 101.621, "zh": ""},
+  {"name": "Damansara Uptown", "lat": 3.135, "lng": 101.622, "zh": ""},
+  {"name": "Bandar Utama", "lat": 3.148, "lng": 101.616, "zh": "万达镇"},
+  {"name": "Subang Jaya (SS15)", "lat": 3.075, "lng": 101.589, "zh": "梳邦再也"},
+  {"name": "Bandar Sunway", "lat": 3.07, "lng": 101.606, "zh": "双威镇"},
+  {"name": "Puchong", "lat": 3.04, "lng": 101.618, "zh": "蒲种"},
+  {"name": "Shah Alam", "lat": 3.073, "lng": 101.518, "zh": "莎阿南"},
+  {"name": "Klang", "lat": 3.044, "lng": 101.445, "zh": "巴生"},
+  {"name": "Cyberjaya", "lat": 2.921, "lng": 101.653, "zh": "赛城"},
+  {"name": "Putrajaya", "lat": 2.9264, "lng": 101.6964, "zh": "布城"}
+]
