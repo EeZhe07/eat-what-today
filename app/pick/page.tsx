@@ -11,7 +11,7 @@ import { ShopActions } from "@/components/ShopActions";
 import { SampleTag } from "@/components/ShopFacts";
 import { Trouble } from "@/components/Trouble";
 import { getDish } from "@/lib/dishes";
-import { dishLine, dishName, dishOtherName, distanceText, hoursText, priceText, travelText } from "@/lib/format";
+import { dishLine, dishName, dishOtherName, distanceText, hoursText, likedText, priceText, travelText } from "@/lib/format";
 import { justPick } from "@/lib/justPick";
 import { places, type Problem } from "@/lib/places";
 import { EMPTY_ORDER, getState, recentDishes, update, useReady, useStore, useT, type Pick } from "@/lib/store";
@@ -26,7 +26,7 @@ export default function PickPage() {
   const router = useRouter();
   const ready = useReady();
   const t = useT();
-  const { pick, place, travel, lang } = useStore();
+  const { pick, place, travel, history, lang } = useStore();
   const [shop, setShop] = useState<Restaurant | null>(null);
   const [mode, setMode] = useState<"busy" | "shown" | "tired" | "none" | "trouble">("busy");
   const [trouble, setTrouble] = useState<{ dish: Dish; problem: Problem } | null>(null);
@@ -115,6 +115,7 @@ export default function PickPage() {
   // No shop list, but the dish is settled, and that's the hard part.
   if (mode === "trouble" && trouble) {
     const other = dishOtherName(trouble.dish, lang);
+    const why = likedText(history, trouble.dish, t, lang);
     return (
       <>
         <Header />
@@ -131,6 +132,7 @@ export default function PickPage() {
               </div>
             </Slip>
           </div>
+          {why && <p className="mb-4 text-lg font-semibold leading-snug">{why}</p>}
           <Trouble problem={trouble.problem} dishes={[trouble.dish]} retry={() => run(pick ?? {}, trouble.dish.id)} />
         </main>
       </>
@@ -155,6 +157,7 @@ export default function PickPage() {
   if (mode === "busy" || !dish || !shop || !place || !travel) return (<><Header /><p role="status" className="px-5 text-lg">{t.pick.loading}</p></>);
 
   const other = dishOtherName(dish, lang);
+  const why = likedText(history, dish, t, lang);
   return (
     <>
       <Header />
@@ -181,6 +184,7 @@ export default function PickPage() {
             </div>
           </Slip>
         </div>
+        {why && <p className="text-lg font-semibold leading-snug">{why}</p>}
         <p className="text-lg leading-snug">{dishLine(dish, t, lang)}</p>
         {!shop.named && <p className="mt-2 font-semibold leading-snug">{t.shop.unsure(dishName(dish, lang))}</p>}
         <p className="mt-1">

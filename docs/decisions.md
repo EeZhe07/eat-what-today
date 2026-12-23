@@ -8,6 +8,7 @@
 - **"How are you going?"** replaces the distance question: walk (1 km), MRT/LRT (shops near a station, up to 10 km), drive (5, 10, 20 km or further).
 - **Nothing close:** search only the ticked dishes, then show the nearest shop honestly. "Just pick for me" tries up to 4 dishes.
 - **"Did you eat it?"** is asked once, from an hour to a week later. A dish rests for a week, or a month after a thumbs down. "Just pick for me" also skips that shop from then on.
+- **"Because you liked..."** shows under a dish only when a past thumbs up moved it up: the same dish, or another of the same cuisine. It uses what's saved on the phone, so it costs no searches. We leave out the cuisine reason when they chose the cuisine or typed the dish themselves.
 
 ## Testing
 
@@ -68,7 +69,7 @@ The first version online has real shops. We're not putting a made-up-shops versi
 4. ~~Show the official Google Maps logo instead of the words.~~ Done, with Google's own file, unchanged. The words stay when a shop's details also come from someone else, as Google asks.
 5. Sister's check: 44 dishes, the `signs` words, the wording in both languages, including the privacy and terms page. The list is ready: https://claude.ai/artifact/6Eow7czJAzPvtnhPpPn7ui
 6. Someone who knows Kajang tries it and says which shops are wrong.
-7. Put it on Vercel, with the key added there by hand and `NEXT_PUBLIC_SAMPLE_SHOPS` left out.
+7. ~~Put it on Vercel, with the key added there by hand and `NEXT_PUBLIC_SAMPLE_SHOPS` left out.~~ Done 23 December 2026: https://eat-what-today-six.vercel.app. Real shops load, and the key isn't in anything the site sends out. Merging into `main` puts a new version online.
 8. Test on real phones before sending the link. "Use my location" only works once the app has an https address.
 
 Done: a privacy and terms page with the notices Google asks for, a location notice next to "Use my location", and "Forget my location" in Settings. Written in plain words, not checked by a lawyer.

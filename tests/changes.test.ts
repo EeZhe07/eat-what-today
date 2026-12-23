@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import areas from "@/data/areas.json";
 import { DISHES, getDish } from "@/lib/dishes";
-import { distanceText, dishLine, dishName, placeName, problemText, travelText } from "@/lib/format";
+import { distanceText, dishLine, dishName, likedText, placeName, problemText, travelText } from "@/lib/format";
 import { ANY_BUDGET, dietProblem, matchDishes, pickOne, type DishQuery } from "@/lib/matchDishes";
 import { seeded } from "@/lib/random";
 import { nearestShop, passes, type ShopFilter } from "@/lib/rankRestaurants";
 import { STRINGS } from "@/lib/strings";
-import { addVisit, badShops, restingDishes, tasteScore, visitToAsk, type Visit } from "@/lib/taste";
+import { addVisit, badShops, becauseOf, restingDishes, tasteScore, visitToAsk, type Visit } from "@/lib/taste";
 import { openStatus } from "@/lib/time";
 import { reach, TRAIN_KM, WALK_KM } from "@/lib/travel";
 import type { Diet } from "@/lib/types";
@@ -105,6 +105,42 @@ describe("did you eat it", () => {
     expect(rate(liked)).toBeGreaterThan(rate() * 1.5);
     expect(rate(liked, { ...free, noPork: true })).toBe(0);
     for (let i = 0; i < 50; i++) expect(dietProblem(pickOne({ ...base, taste: liked, diet: { ...free, noPork: true }, random: seeded("q" + i) })!, { ...free, noPork: true })).toBeNull();
+  });
+});
+
+describe("because you liked", () => {
+  const ate = (dishId: string, verdict?: Visit["verdict"], days = 10): Visit => ({ dishId, at: now - days * D, verdict });
+
+  it("names the dish itself, or the latest liked one of the same cuisine", () => {
+    const h = [ate("dim-sum", "good", 8), ate("pan-mee", "good", 9)];
+    expect(becauseOf(h, "pan-mee")).toBe("pan-mee");
+    expect(becauseOf(h, "wantan-mee")).toBe("dim-sum");
+    expect(becauseOf(h, "satay")).toBeNull();
+  });
+  it("says nothing when past answers didn't help", () => {
+    expect(becauseOf([], "pan-mee")).toBeNull();
+    expect(becauseOf([ate("pan-mee")], "pan-mee")).toBeNull();
+    expect(becauseOf([ate("pan-mee", "bad")], "wantan-mee")).toBeNull();
+    // Liked once, but not the last time.
+    expect(becauseOf([ate("pan-mee", "bad", 8), ate("pan-mee", "good", 20), ate("pan-mee", "good", 30)], "pan-mee")).toBeNull();
+    // As many bad Chinese meals as good ones.
+    expect(becauseOf([ate("pan-mee", "good"), ate("dim-sum", "bad")], "wantan-mee")).toBeNull();
+  });
+  it("only ever gives a reason for a dish that was moved up", () => {
+    const h = [ate("pan-mee", "good"), ate("satay", "bad"), ate("sushi", "good"), ate("ramen", "bad"), ate("tom-yum", "good")];
+    const score = tasteScore(h);
+    for (const d of DISHES) if (becauseOf(h, d.id)) expect(score(d.id), d.id).toBeGreaterThan(0);
+  });
+  it("reads well in both languages, and stays quiet about a cuisine they chose", () => {
+    const h = [ate("pan-mee", "good")];
+    const pan = getDish("pan-mee")!;
+    const wantan = getDish("wantan-mee")!;
+    expect(likedText(h, wantan, STRINGS.en, "en")).toBe("Because you liked pan mee.");
+    expect(likedText(h, wantan, STRINGS.zh, "zh")).toBe("因为你喜欢吃板面。");
+    expect(likedText(h, wantan, STRINGS.en, "en", true)).toBe("");
+    expect(likedText(h, pan, STRINGS.en, "en", true)).toBe("You liked this last time.");
+    expect(likedText(h, pan, STRINGS.zh, "zh")).toBe("你上次说这个好吃。");
+    expect(likedText(h, getDish("satay")!, STRINGS.en, "en")).toBe("");
   });
 });
 

@@ -7,7 +7,7 @@ import { Header } from "@/components/Header";
 import { OrderChit } from "@/components/OrderChit";
 import { Plate } from "@/components/Plate";
 import { customDish, getDish } from "@/lib/dishes";
-import { dishLine, dishName, dishOtherName, problemText } from "@/lib/format";
+import { dishLine, dishName, dishOtherName, likedText, problemText } from "@/lib/format";
 import { ANY_BUDGET, dietProblem, findByText, LIST_SIZE, matchDishes, type DishMatch } from "@/lib/matchDishes";
 import { seeded } from "@/lib/random";
 import { recentDishes, toggle, update, updateOrder, useReady, useStore, useT, type State } from "@/lib/store";
@@ -59,6 +59,7 @@ export default function DishesPage() {
     .filter((id) => !list.some((m) => m.dish.id === id))
     .flatMap((id): DishMatch[] => { const dish = getDish(id); return dish ? [{ dish, score: 0 }] : []; });
   const shown = [...pinned, ...list];
+  const asked = !!order.typed || (order.cuisine ?? "any") !== "any";
 
   if (!ready) return <Header />;
 
@@ -107,6 +108,7 @@ export default function DishesPage() {
             const saved = savedDishes.includes(dish.id);
             const name = dishName(dish, lang);
             const other = dishOtherName(dish, lang);
+            const why = likedText(state.history, dish, t, lang, asked || !!offBudget);
             return (
               <li key={dish.id} className={`relative -mx-2 border-b border-marble-deep px-2 py-3 ${on ? "bg-white" : ""}`}>
                 <button className="absolute inset-0" role="checkbox" aria-checked={on} aria-label={name} disabled={full} onClick={() => tick(dish.id)} />
@@ -117,6 +119,7 @@ export default function DishesPage() {
                       {name} {other && <span lang={lang === "zh" ? "en" : "zh-Hans"} className="inline-block text-base font-medium text-ink-soft">{other}</span>}
                     </h2>
                     <p className="mt-0.5 leading-snug">{dishLine(dish, t, lang)}</p>
+                    {why && <p className="mt-0.5 font-semibold leading-snug">{why}</p>}
                     <p className="mt-1 flex min-h-8 items-center justify-between gap-2 text-[0.9375rem] text-ink-soft">
                       <span>
                         {!dish.custom && t.dishes.usually(...dish.price)}

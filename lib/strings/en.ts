@@ -30,6 +30,8 @@ export const en = {
     bad: "👎 Not good",
     skipped: "Didn't go",
     thanks: "Got it. Next time will be closer.",
+    again: "You liked this last time.",
+    because: (dish: string) => `Because you liked ${dish.toLowerCase()}.`,
   },
   cuisine: {
     title: "What kind of food?",

@@ -71,3 +71,17 @@ export function tasteScore(history: Visit[]): (dishId: string) => number {
   const clamp = (n: number, by: number) => Math.max(-by, Math.min(by, n));
   return (id) => clamp((dish[id] ?? 0) * 1.5, 3) + clamp((cuisine[getDish(id)?.cuisine ?? ""] ?? 0) * 0.4, 1.2);
 }
+
+/**
+ * The liked dish that moved this one up: itself, or the latest liked one of the same
+ * cuisine. Null when past answers didn't help it, so the screen never makes up a reason.
+ */
+export function becauseOf(history: Visit[], dishId: string): string | null {
+  if (tasteScore(history)(dishId) <= 0) return null;
+  const latest = new Map<string, Verdict>();
+  for (const v of history) if (v.verdict && !latest.has(v.dishId)) latest.set(v.dishId, v.verdict);
+  if (latest.has(dishId)) return latest.get(dishId) === "good" ? dishId : null;
+  const cuisine = getDish(dishId)?.cuisine;
+  for (const [id, verdict] of latest) if (verdict === "good" && getDish(id)?.cuisine === cuisine) return id;
+  return null;
+}
