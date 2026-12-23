@@ -79,6 +79,7 @@ describe("typed text and just pick", () => {
   it("finds dishes in three languages", () => {
     expect(findByText("板面")[0].id).toBe("pan-mee");
     expect(findByText(" Tom Yam ")[0].id).toBe("tom-yum");
+    for (const name of ["煮炒", "dai chow", "Tai Chow"]) expect(findByText(name).map((d) => d.id)).toEqual(["dai-chow"]);
     expect(findByText("chicken").length).toBeGreaterThan(3);
     expect(findByText("cendol")).toEqual([]);
   });

@@ -3,9 +3,9 @@ import { GET } from "@/app/api/shops/[placeId]/route";
 import { POST } from "@/app/api/shops/route";
 import { customDish, DISHES, getDish, saysDish } from "@/lib/dishes";
 import { hoursText, priceText, ratingText } from "@/lib/format";
-import { toShop, weekHours, type GooglePlace } from "@/lib/google";
+import { searchBody, toShop, weekHours, type GooglePlace } from "@/lib/google";
 import { justPick } from "@/lib/justPick";
-import { directionsUrl, phoneUrl, shopUrl } from "@/lib/mapsLinks";
+import { directionsUrl, phoneUrl, searchUrl, shopUrl } from "@/lib/mapsLinks";
 import { ANY_BUDGET } from "@/lib/matchDishes";
 import { googlePlaces, PlacesError } from "@/lib/places";
 import { rankRestaurants, topShops } from "@/lib/rankRestaurants";
@@ -84,6 +84,8 @@ describe("reading the rest of a Google shop", () => {
     expect(says("ramen", "Ichika", ["ramen_restaurant"])).toBe(true);
     expect(says("ramen", "The Brew House", ["restaurant"])).toBe(false);
     expect(says("satay", "Satellite Cafe")).toBe(false);
+    expect(says("dai-chow", "Test 大炒 Restoran")).toBe(true);
+    expect(says("dai-chow", "Test 海南鸡饭店", ["chinese_restaurant"])).toBe(false);
     expect(says("satay", "Red Card Cafe @ Medan Sate Kajang")).toBe(false);
     expect(saysDish(customDish("Cendol"), "Cendol Bakar", [])).toBe(true);
     for (const d of DISHES) expect(d.signs.length, d.id).toBeGreaterThan(0);
@@ -156,6 +158,12 @@ describe("links", () => {
   it("open one shop by its id when we can't show it ourselves", () => {
     const url = new URL(shopUrl(getDish("satay")!, makeShopId("satay", ID)));
     expect(Object.fromEntries(url.searchParams)).toEqual({ api: "1", query: "Satay", query_place_id: ID });
+  });
+  it("look for dai chow in Chinese, because the English name finds shops far away", () => {
+    const daiChow = getDish("dai-chow")!;
+    expect(searchBody(daiChow, kajang, 5, true).textQuery).toBe("煮炒");
+    expect(searchBody(getDish("satay")!, kajang, 5, true).textQuery).toBe("Satay");
+    expect(new URL(searchUrl(daiChow, { ...kajang, label: "Kajang" })).searchParams.get("query")).toBe("煮炒 near Kajang");
   });
 });
 

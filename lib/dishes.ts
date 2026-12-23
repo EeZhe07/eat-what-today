@@ -30,6 +30,9 @@ export function customDish(text: string): Dish {
   };
 }
 
+/** The words we search Google with. */
+export const searchWords = (dish: Dish) => dish.search ?? dish.en;
+
 /** Does the shop's name, or what Google calls it ("ramen_restaurant"), mention the dish? */
 export function saysDish(dish: Dish, name: string, kinds: string[]): boolean {
   // After an "@" comes where it is, not what it sells: "Red Card Cafe @ Medan Sate".

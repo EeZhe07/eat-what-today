@@ -17,7 +17,7 @@ const FIELDS = [
   "regularOpeningHours", "nationalPhoneNumber", "priceRange", "priceLevel", "websiteUri",
 ].map((f) => `places.${f}`).join(",");
 
-interface Dish { id: string; en: string }
+interface Dish { id: string; en: string; search?: string }
 interface Area { name: string; lat: number; lng: number }
 
 const read = <T,>(file: string): T => JSON.parse(readFileSync(new URL(`../data/${file}`, import.meta.url), "utf8")) as T;
@@ -51,7 +51,7 @@ async function search(dish: Dish, area: Area): Promise<CheckPlace[]> {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Goog-Api-Key": key!, "X-Goog-FieldMask": FIELDS },
     body: JSON.stringify({
-      textQuery: dish.en,
+      textQuery: dish.search ?? dish.en,
       regionCode: "MY",
       pageSize: 20,
       locationBias: { circle: { center: { latitude: area.lat, longitude: area.lng }, radius: 5000 } },
