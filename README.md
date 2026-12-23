@@ -2,7 +2,7 @@
 
 For people who can't decide what to eat. Tap once and get one lunch you can get to, or answer a few quick questions and choose from a short list. English and 中文.
 
-**Status: real shops, on this computer only.** Shops come live from Google Maps. Not online yet; see "Before anyone gets the link" in `docs/decisions.md`.
+**Status: online with real shops, not shared yet:** https://eat-what-today-six.vercel.app. Shops come live from Google Maps. See "Before anyone gets the link" in `docs/decisions.md`.
 
 ## Run it
 
@@ -25,6 +25,8 @@ To check how good Google's shop data is, run `npm run data-check -- --one` (1 se
 |---|---|
 | `data/dishes.json` | The 45 dishes: names, prices, flavours, usual ingredients. `signs` are words in a shop's name that suggest it really sells the dish. `search` is what we ask Google for, when the English name finds the wrong shops |
 | `data/photos.json` | Which dishes have a real photo, who took it and its licence. The files are in `public/dishes`. The other dishes show a drawing |
+| `app/opengraph-image.png` | The picture people see when the link is shared, made from `scripts/link-picture.svg` |
+| `app/apple-icon.png`, `public/icon-*.png` | Home screen icons, made from `app/icon.svg` |
 | `lib/strings/en.ts`, `zh.ts` | Every word the app shows |
 | `lib/matchDishes.ts` | Which dishes get suggested. Diet and allergy rules always win |
 | `lib/taste.ts` | What "Did you eat it?" changes |

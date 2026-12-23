@@ -13,6 +13,8 @@ const maShan = Ma_Shan_Zheng({ weight: "400", preload: false, variable: "--font-
 export const metadata: Metadata = {
   title: STRINGS.en.name,
   description: "Can't decide what to eat? Answer a few taps, or let us pick one dish and one shop.",
+  // The name under the icon on an iPhone's home screen. The full name doesn't fit.
+  appleWebApp: { title: "Eat what" },
 };
 
 export const viewport: Viewport = { themeColor: "#e3eae6", width: "device-width", initialScale: 1 };

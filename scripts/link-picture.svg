@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <!-- The picture people see when the link is shared, for example on WhatsApp. Saved as app/opengraph-image.png.
+       No words: the app's name is always written next to it. Some apps cut it to the middle square. -->
+  <rect width="1200" height="630" fill="#c5271d"/>
+  <rect y="452" width="1200" height="178" fill="#e3eae6"/>
+  <g fill="none" stroke="#7c9a8d" stroke-linecap="round">
+    <path d="M-10 586c140-40 210 26 330 4" stroke-width="3" opacity=".3"/>
+    <path d="M840 604c140-6 180-66 370-46" stroke-width="8" opacity=".16"/>
+    <path d="M1010 496c70 16 120-8 200 4" stroke-width="2" opacity=".3"/>
+  </g>
+  <g fill="#f8e48a">
+    <path transform="translate(200 248) scale(36)" d="M0-1C.12-.25.25-.12 1 0 .25.12.12.25 0 1-.12.25-.25.12-1 0-.25-.12-.12-.25 0-1z"/>
+    <path transform="translate(1010 228) scale(48)" d="M0-1C.12-.25.25-.12 1 0 .25.12.12.25 0 1-.12.25-.25.12-1 0-.25-.12-.12-.25 0-1z"/>
+  </g>
+  <g transform="translate(600 504)">
+    <!-- Plate -->
+    <ellipse cy="34" rx="392" ry="34" fill="#12302a" opacity=".13"/>
+    <ellipse cy="14" rx="380" ry="40" fill="#fff"/>
+    <path d="M-380 14a380 40 0 00760 0a380 46 0 01-760 0z" fill="#0f5a46"/>
+    <ellipse cy="6" rx="306" ry="22" fill="#cfe0d7"/>
+    <!-- Someone inside -->
+    <path d="M-284-120V4C-200 28 200 28 284 4V-6z" fill="#12302a"/>
+    <g fill="#fff"><circle cx="-176" cy="-36" r="33"/><circle cx="-92" cy="-32" r="33"/></g>
+    <g fill="#12302a"><circle cx="-172" cy="-33" r="19"/><circle cx="-88" cy="-29" r="19"/></g>
+    <g fill="#fff"><circle cx="-165" cy="-42" r="6.6"/><circle cx="-81" cy="-38" r="6.6"/></g>
+    <!-- Cover -->
+    <g transform="rotate(10 300 -6)">
+      <path d="M-13-348h26v34h-26z" fill="#d9bd4e"/>
+      <circle cy="-366" r="31" fill="#12302a"/>
+      <clipPath id="c"><path d="M-290-14C-290-200-166-322 0-322S290-200 290-14z"/></clipPath>
+      <g clip-path="url(#c)">
+        <path d="M-300-330h600V0h-600z" fill="#f8e48a"/>
+        <path d="M120-330C250-240 250-90 196 0h114v-330z" fill="#eed06a"/>
+      </g>
+      <path d="M-236-92c10-84 52-142 114-176" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round"/>
+      <rect x="-306" y="-28" width="612" height="34" rx="17" fill="#d9bd4e"/>
+      <g transform="translate(8 -158) scale(1.02)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M-48-54C-50-112 50-114 50-54 50-14 2-18 2 24M2 80h.01" stroke="#fff" stroke-width="72"/>
+        <path d="M-48-54C-50-112 50-114 50-54 50-14 2-18 2 24M2 80h.01" stroke="#c5271d" stroke-width="43"/>
+      </g>
+    </g>
+  </g>
+</svg>
