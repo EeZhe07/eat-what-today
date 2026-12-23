@@ -1,5 +1,5 @@
 import data from "@/data/photos.json";
-import type { Dish } from "./types";
+import type { Cuisine, Dish } from "./types";
 
 /** A photo of a dish, with the credit its licence asks for. */
 export interface Photo {
@@ -17,3 +17,15 @@ export interface Photo {
 export const PHOTOS = data as Record<string, Photo>;
 
 export const photoOf = (dish: Dish): Photo | undefined => PHOTOS[dish.id];
+
+/** The dish whose photo stands for each kind of food. "Anything" shows a few side by side. */
+export const CUISINE_DISHES: Record<Cuisine | "any", string[]> = {
+  chinese: ["dim-sum"],
+  malay: ["nasi-lemak"],
+  indian: ["thosai"],
+  western: ["margherita-pizza"],
+  japanese: ["sushi"],
+  korean: ["bibimbap"],
+  thai: ["tom-yum"],
+  any: ["satay", "ramen", "fish-and-chips"],
+};

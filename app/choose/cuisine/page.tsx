@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Header } from "@/components/Header";
 import { OrderChit } from "@/components/OrderChit";
 import { ANY_BUDGET } from "@/lib/matchDishes";
+import { CUISINE_DISHES, PHOTOS } from "@/lib/photos";
 import { updateOrder, useStore, useT } from "@/lib/store";
 import type { Cuisine } from "@/lib/types";
 
@@ -32,8 +33,11 @@ export default function CuisinePage() {
         <h1>{t.cuisine.title}</h1>
         <div className="mt-5 grid grid-cols-2 gap-3">
           {OPTIONS.map((c) => (
-            <button key={c} className="tile" aria-pressed={order.cuisine === c && !order.typed} onClick={() => choose(c)}>
-              {t.cuisine.names[c]}
+            <button key={c} className="tile overflow-hidden p-0" aria-pressed={order.cuisine === c && !order.typed} onClick={() => choose(c)}>
+              <span className="flex h-20 gap-0.5 bg-marble-deep">
+                {CUISINE_DISHES[c].flatMap((id) => PHOTOS[id] ?? []).map((p) => <img key={p.src} src={p.src} alt="" className="h-full min-w-0 flex-1 object-cover" />)}
+              </span>
+              <span className="block px-3 py-2">{t.cuisine.names[c]}</span>
             </button>
           ))}
         </div>
