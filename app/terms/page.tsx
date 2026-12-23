@@ -2,7 +2,10 @@
 
 import type { ReactNode } from "react";
 import { Header } from "@/components/Header";
-import { useT } from "@/lib/store";
+import { getDish } from "@/lib/dishes";
+import { dishName } from "@/lib/format";
+import { PHOTOS } from "@/lib/photos";
+import { useStore, useT } from "@/lib/store";
 
 /** Google asks every app that shows its shops to link to the first two, and to its review rules when it shows ratings. */
 const MAPS_TERMS = "https://maps.google.com/help/terms_maps/";
@@ -11,6 +14,8 @@ const REVIEW_RULES = "https://support.google.com/contributionpolicy/answer/74228
 
 export default function TermsPage() {
   const t = useT().legal;
+  const { lang } = useStore();
+  const photos = Object.entries(PHOTOS);
   return (
     <>
       <Header />
@@ -27,6 +32,19 @@ export default function TermsPage() {
         </Part>
         <Part title={t.food} text={t.foodText} />
         <Part title={t.questions} text={t.questionsText} />
+        {photos.length > 0 && (
+          <Part title={t.photos} text={t.photosText}>
+            <ul className="space-y-2">
+              {photos.map(([id, p]) => (
+                <li key={id} className="leading-snug">
+                  {dishName(getDish(id)!, lang)}{": "}
+                  <a href={p.source} target="_blank" rel="noreferrer" className="underline">{p.title}</a>, {p.by},{" "}
+                  <a href={p.licenceUrl} target="_blank" rel="noreferrer" className="underline">{p.licence}</a>
+                </li>
+              ))}
+            </ul>
+          </Part>
+        )}
         <p className="mt-7 text-[0.9375rem] text-ink-soft">{t.updated}</p>
       </main>
     </>

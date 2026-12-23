@@ -308,6 +308,8 @@ export const en = {
       "Pork, allergy and ingredient information is about how a dish is usually made, not how a shop makes it. If it matters for your health or faith, ask the shop.",
       "Shop details can be wrong or out of date. The app is free and comes with no guarantee.",
     ],
+    photos: "Dish photos",
+    photosText: ["The photos show how a dish usually looks, not what a shop will serve you. We cropped and resized them. Thank you to the people who took them:"],
     questions: "Questions",
     questionsText: ["Ask the person who shared this app with you."],
     updated: "Updated 23 December 2026",

@@ -78,4 +78,19 @@ Done: a privacy and terms page with the notices Google asks for, a location noti
 ## Later or not now
 
 - Before round B: random phone ID to count returning people, final name.
-- Not now: notifications, accounts, two-person mode, any way to earn money.
+- Not now: notifications, accounts, any way to earn money.
+
+### Future plan: eating with other people
+
+Added 23 December 2026, no date yet. It replaces "two-person mode", which was on the not-now list. The app stays for one person until then.
+
+- An option to say how many people are eating. Food made for sharing, such as dai chow, steamboat and dim sum, could then come up more.
+- To settle first: whether one person answers for everyone or each person does, and how to handle different diets and allergies. Nobody should be shown something they can't eat.
+
+### Idea: real photos instead of the drawings
+
+From the sister, 23 December 2026: the drawings aren't attractive enough, so use real photos, maybe the restaurants' own. We tried the 5 Thai dishes first, then did the rest the same day: 43 of the 45 dishes now have a free-licence photo from Flickr. Claypot chicken rice and vegetarian mixed rice keep their drawing, because no free photo showed the right dish well. `data/photos.json` says which dishes have a photo and who took it. The sister hasn't looked through them yet; to drop one, delete its line and its file in `public/dishes`, and the drawing comes back. Next to a shop we keep the drawing, so our photo isn't mistaken for that shop's plate.
+
+- **Dishes and kinds of food need our own photos.** Those screens come before we look for shops, and Google doesn't let us keep its photos. Photos the family takes, or free-licence ones, cost nothing to show.
+- **Shops can use Google's photos.** The first 1,000 a month are free, counted apart from searches, then US$7 for each extra 1,000. A photo on each of 5 shops would use that up after 200 lists, so show one or two at most, and set a daily limit when the trial ends.
+- Google wants the photographer's name and a link to the photo on Google Maps. We also can't tell whether a photo shows the food, the menu or the shop front.

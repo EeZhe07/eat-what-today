@@ -24,6 +24,7 @@ To check how good Google's shop data is, run `npm run data-check -- --one` (1 se
 | | |
 |---|---|
 | `data/dishes.json` | The 45 dishes: names, prices, flavours, usual ingredients. `signs` are words in a shop's name that suggest it really sells the dish. `search` is what we ask Google for, when the English name finds the wrong shops |
+| `data/photos.json` | Which dishes have a real photo, who took it and its licence. The files are in `public/dishes`. The other dishes show a drawing |
 | `lib/strings/en.ts`, `zh.ts` | Every word the app shows |
 | `lib/matchDishes.ts` | Which dishes get suggested. Diet and allergy rules always win |
 | `lib/taste.ts` | What "Did you eat it?" changes |

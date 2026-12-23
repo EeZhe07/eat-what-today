@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { GoogleCredit } from "@/components/GoogleCredit";
 import { Header } from "@/components/Header";
-import { Plate } from "@/components/Plate";
+import { DishPicture } from "@/components/DishPicture";
 import { SampleTag } from "@/components/ShopFacts";
 import { getDish } from "@/lib/dishes";
 import { dishName, hoursText, problemText } from "@/lib/format";
@@ -64,7 +64,7 @@ export default function SavedPage() {
             const name = dishName(d, lang);
             return (
               <li key={d.id} className="flex items-center gap-3 border-b border-marble-deep py-3">
-                <Plate dish={d} size={52} />
+                <DishPicture dish={d} size={60} />
                 <div className="min-w-0 flex-1">
                   <p className="text-lg font-bold leading-tight">{name}</p>
                   {problem ? <p className="text-[0.9375rem] leading-snug">{t.dishes.blocked(name, problemText(problem, t))}</p> : <button className="link" onClick={() => find(d.id)}>{t.saved.find}</button>}
