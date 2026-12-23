@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Toggle } from "@/components/Toggle";
+import { HALAL_SWITCH } from "@/lib/config";
 import { getDish } from "@/lib/dishes";
 import { dishName, travelText } from "@/lib/format";
 import { dietProblem } from "@/lib/matchDishes";
@@ -45,7 +46,7 @@ export default function SettingsPage() {
         <div className="mt-4 divide-y divide-marble-deep">
           <Toggle on={diet.noPork} onChange={(noPork) => set({ noPork })} label={t.set.noPork} />
           <Toggle on={diet.vegetarian} onChange={(vegetarian) => set({ vegetarian })} label={t.set.vegetarian} />
-          <Toggle on={diet.halal} onChange={(halal) => set({ halal })} label={t.set.halal} sub={t.set.halalSub} />
+          {HALAL_SWITCH && <Toggle on={diet.halal} onChange={(halal) => set({ halal })} label={t.set.halal} sub={t.set.halalSub} />}
         </div>
         <h2 className="mt-6">{t.set.allergies}</h2>
         <div className="mt-2 flex flex-wrap gap-2">
@@ -63,6 +64,9 @@ export default function SettingsPage() {
         <p className="leading-snug">{eaten.length ? eaten.join(t.comma) : t.set.historyNone}</p>
         <p className="mt-1 text-[0.9375rem] leading-snug text-ink-soft">{t.set.historySub}</p>
         {history.length > 0 && <button className="link" onClick={() => update(() => ({ history: [] }))}>{t.set.forget}</button>}
+
+        <h2 className="mt-7">{t.set.sources}</h2>
+        <p className="text-[0.9375rem] leading-snug text-ink-soft">{t.set.sourcesNote}</p>
       </main>
     </>
   );

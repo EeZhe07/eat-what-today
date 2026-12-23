@@ -2,12 +2,15 @@
 
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { GoogleCredit } from "@/components/GoogleCredit";
 import { Header } from "@/components/Header";
 import { Plate } from "@/components/Plate";
 import { ShopActions } from "@/components/ShopActions";
 import { SampleTag, ShopFacts } from "@/components/ShopFacts";
+import { Trouble } from "@/components/Trouble";
 import { getDish } from "@/lib/dishes";
-import { places } from "@/lib/places";
+import { places, problemOf, type Problem } from "@/lib/places";
+import { readShopId } from "@/lib/shopId";
 import { clock, dishLine, dishName } from "@/lib/format";
 import { toggle, update, useReady, useStore, useT } from "@/lib/store";
 import type { Strings } from "@/lib/strings";
@@ -31,11 +34,24 @@ export default function PlacePage() {
   const t = useT();
   const { place, savedShops, lang } = useStore();
   const [shop, setShop] = useState<Restaurant | null | undefined>(undefined);
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const [tries, setTries] = useState(0);
   const [now] = useState(() => klNow());
 
   useEffect(() => {
-    if (ready) places.get(id, place).then(setShop);
-  }, [ready, id, place]);
+    if (!ready) return;
+    let current = true;
+    places.get(id, place).then(
+      (s) => { if (current) { setShop(s); setProblem(null); } },
+      (e) => { if (current) setProblem(problemOf(e)); },
+    );
+    return () => { current = false; };
+  }, [ready, id, place, tries]);
+
+  if (problem) {
+    const wanted = getDish(readShopId(id)?.dishId ?? "");
+    return (<><Header /><main className="px-5"><h1>{t.trouble.title}</h1><Trouble problem={problem} dishes={wanted ? [wanted] : []} shopId={id} retry={() => setTries(tries + 1)} /></main></>);
+  }
 
   if (shop === undefined) return (<><Header /><p role="status" className="px-5 text-lg">{t.results.loading}</p></>);
   const dish = shop && getDish(shop.dishId);
@@ -50,19 +66,25 @@ export default function PlacePage() {
           <h1>{shop.name}{shop.sample && <SampleTag />}</h1>
           <Plate dish={dish} size={76} />
         </div>
-        <p className="mt-1 text-lg font-semibold text-jade">{t.shop.serves(dishName(dish, lang))}</p>
+        <p className="mt-1 text-lg font-semibold text-jade">{t.shop[shop.named ? "serves" : "mayServe"](dishName(dish, lang))}</p>
         <p className="mb-4 leading-snug">{dishLine(dish, t, lang)}</p>
+        {!shop.named && <p className="mb-4 font-semibold leading-snug">{t.shop.unsure(dishName(dish, lang))}</p>}
         <ShopFacts shop={shop} now={now} />
+        {shop.address && <p className="mt-0.5 leading-snug text-ink-soft">{shop.address}</p>}
         <button className="link mt-1" aria-pressed={saved} onClick={() => update((s) => ({ savedShops: toggle(s.savedShops, shop.id) }))}>
           {saved ? t.shop.saved : t.shop.save}
         </button>
 
         <h2 className="mt-5">{t.shop.phone}</h2>
         <p>{shop.phone ?? t.shop.noPhone}</p>
-        <h2 className="mt-5">{t.shop.menu}</h2>
-        <p className="leading-snug">{t.shop.menuNote}</p>
+        {(shop.mapsUrl || shop.website) && <h2 className="mt-5">{t.shop.menu}</h2>}
+        <p className="flex flex-wrap gap-x-5">
+          {shop.mapsUrl && <a href={shop.mapsUrl} target="_blank" rel="noreferrer" className="link">{t.shop.menuSee}</a>}
+          {shop.website && <a href={shop.website} target="_blank" rel="noreferrer" className="link">{t.shop.website}</a>}
+        </p>
         <h2 className="mt-5">{t.shop.hours}</h2>
-        <table className="mt-1 w-full">
+        {!shop.hours && <p>{t.shop.noHours}</p>}
+        {shop.hours && <table className="mt-1 w-full">
           <tbody>
             {shop.hours.map((p, d) => (
               <tr key={d} className={d === now.day ? "font-bold" : ""} aria-current={d === now.day ? "date" : undefined}>
@@ -71,7 +93,8 @@ export default function PlacePage() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table>}
+        <div className="mt-4"><GoogleCredit shops={[shop]} /></div>
       </main>
       <div className="sticky bottom-0 mt-auto bg-marble px-5 pb-5 pt-3"><ShopActions shop={shop} /></div>
     </>

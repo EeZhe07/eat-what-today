@@ -3,20 +3,22 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { GoogleCredit } from "@/components/GoogleCredit";
 import { Header } from "@/components/Header";
 import { Slip } from "@/components/OrderChit";
 import { Plate } from "@/components/Plate";
 import { ShopActions } from "@/components/ShopActions";
 import { SampleTag } from "@/components/ShopFacts";
+import { Trouble } from "@/components/Trouble";
 import { getDish } from "@/lib/dishes";
 import { dishLine, dishName, dishOtherName, distanceText, hoursText, priceText, travelText } from "@/lib/format";
 import { justPick } from "@/lib/justPick";
-import { places } from "@/lib/places";
+import { places, type Problem } from "@/lib/places";
 import { EMPTY_ORDER, getState, recentDishes, update, useReady, useStore, useT, type Pick } from "@/lib/store";
 import { badShops, tasteScore } from "@/lib/taste";
 import { klNow } from "@/lib/time";
 import { reach } from "@/lib/travel";
-import type { Restaurant } from "@/lib/types";
+import type { Dish, Restaurant } from "@/lib/types";
 
 const PATIENCE = 3;
 
@@ -26,7 +28,8 @@ export default function PickPage() {
   const t = useT();
   const { pick, place, travel, lang } = useStore();
   const [shop, setShop] = useState<Restaurant | null>(null);
-  const [mode, setMode] = useState<"busy" | "shown" | "tired" | "none">("busy");
+  const [mode, setMode] = useState<"busy" | "shown" | "tired" | "none" | "trouble">("busy");
+  const [trouble, setTrouble] = useState<{ dish: Dish; problem: Problem } | null>(null);
   const [now] = useState(() => klNow());
   const started = useRef(false);
 
@@ -43,6 +46,10 @@ export default function PickPage() {
     if (!found) {
       update(() => ({ pick: null }));
       return setMode("none");
+    }
+    if ("problem" in found) {
+      setTrouble(found);
+      return setMode("trouble");
     }
     update(() => ({
       pick: { dishId: found.dish.id, shopId: found.shop.id, switched: found.switched, noDishes, noShops, rejections: from.rejections ?? 0 },
@@ -64,7 +71,7 @@ export default function PickPage() {
         if (!r) return run({});
         setShop(r);
         setMode("shown");
-      });
+      }, () => run({}));
     } else run({});
   }, [ready, router, run]);
 
@@ -105,6 +112,31 @@ export default function PickPage() {
       </>
     );
 
+  // No shop list, but the dish is settled, and that's the hard part.
+  if (mode === "trouble" && trouble) {
+    const other = dishOtherName(trouble.dish, lang);
+    return (
+      <>
+        <Header />
+        <main className="px-5">
+          <h1>{t.pick.title}</h1>
+          <div className="my-5 -rotate-1">
+            <Slip lines={[]}>
+              <div className="flex items-center gap-4">
+                <Plate dish={trouble.dish} size={92} />
+                <div className="min-w-0">
+                  <p className="pen text-[2.75rem] leading-[0.95]">{dishName(trouble.dish, lang)}</p>
+                  {other && <p lang={lang === "zh" ? "en" : "zh-Hans"} className="mt-1 font-semibold">{other}</p>}
+                </div>
+              </div>
+            </Slip>
+          </div>
+          <Trouble problem={trouble.problem} dishes={[trouble.dish]} retry={() => run(pick ?? {}, trouble.dish.id)} />
+        </main>
+      </>
+    );
+  }
+
   if (mode === "tired")
     return (
       <>
@@ -137,6 +169,7 @@ export default function PickPage() {
               { label: t.chit.open, value: hoursText(shop, now, t), writeAt: 0.85 },
               { label: t.chit.near, value: distanceText(shop, travel, t), writeAt: 1.05, wrap: true },
             ]}
+            foot={<GoogleCredit shops={[shop]} />}
             className="flex flex-col-reverse gap-3 pt-6"
           >
             <div className="flex items-center gap-4">
@@ -149,6 +182,7 @@ export default function PickPage() {
           </Slip>
         </div>
         <p className="text-lg leading-snug">{dishLine(dish, t, lang)}</p>
+        {!shop.named && <p className="mt-2 font-semibold leading-snug">{t.shop.unsure(dishName(dish, lang))}</p>}
         <p className="mt-1">
           <Link href={`/place/${encodeURIComponent(shop.id)}`} className="link">{t.pick.details}</Link>
           {shop.sample && <SampleTag />}

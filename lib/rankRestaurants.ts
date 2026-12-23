@@ -1,8 +1,12 @@
 import { STATION_WALK_M } from "./geo";
+import { shopKey } from "./shopId";
 import { openStatus } from "./time";
 import type { Budget, Restaurant } from "./types";
 
 export const RESULT_SIZE = 5;
+
+/** Below this, nobody much has been, so it may be gone or not really a shop. */
+export const FEW_REVIEWS = 10;
 
 export interface ShopFilter {
   maxKm: number;
@@ -32,15 +36,19 @@ export function passes(r: Restaurant, f: ShopFilter): boolean {
 function score(r: Restaurant, f: ShopFilter): number {
   let s = fairRating(r.rating, r.reviews) * 2;
   s -= Math.min(r.distanceKm, 25) * 0.12;
+  // Does it really sell the dish? Its name is the best clue, then how high Google put it.
+  if (r.named) s += 1.5;
+  s -= r.order * 0.08;
+  if (r.reviews < FEW_REVIEWS) s -= 1;
   if (r.station) s += 0.2;
   const status = openStatus(r.hours, f.now);
   if (!status.open) s -= 3;
   else if (status.minutesLeft < 45) s -= 1;
-  if (r.price && (r.price[0] >= f.budget.max || r.price[1] <= f.budget.min)) s -= 1.5;
+  if (r.price && (r.price[0] >= f.budget.max || (r.price[1] ?? Infinity) <= f.budget.min)) s -= 1.5;
   return s;
 }
 
-/** Filters, sorts best first, and drops the same shop listed twice. */
+/** Filters and sorts best first. A shop that came up for two dishes is still in here twice. */
 export function rankRestaurants(list: Restaurant[], f: ShopFilter): Restaurant[] {
   const seen = new Set<string>();
   return list
@@ -51,16 +59,18 @@ export function rankRestaurants(list: Restaurant[], f: ShopFilter): Restaurant[]
     .map(({ r }) => r);
 }
 
-/** Best few overall, but every ticked dish gets its best shop in if there is one. */
+/** Best few overall, each shop once, but every ticked dish gets its best shop in if there is one. */
 export function topShops(ranked: Restaurant[], size = RESULT_SIZE): Restaurant[] {
-  const keep = new Set<Restaurant>();
+  const keep = new Map<string, Restaurant>();
+  const add = (r: Restaurant) => keep.has(shopKey(r.id)) || keep.set(shopKey(r.id), r);
   const dishes = new Set<string>();
   for (const r of ranked) {
-    if (!dishes.has(r.dishId)) keep.add(r);
+    if (!dishes.has(r.dishId)) add(r);
     dishes.add(r.dishId);
   }
-  for (const r of ranked) if (keep.size < size) keep.add(r);
-  return ranked.filter((r) => keep.has(r)).slice(0, size);
+  for (const r of ranked) if (keep.size < size) add(r);
+  const chosen = new Set(keep.values());
+  return ranked.filter((r) => chosen.has(r)).slice(0, size);
 }
 
 /**

@@ -1,6 +1,6 @@
 "use client";
 
-import { distanceText, hoursText, priceText } from "@/lib/format";
+import { distanceText, hoursText, priceText, ratingText } from "@/lib/format";
 import { useStore, useT } from "@/lib/store";
 import type { Restaurant } from "@/lib/types";
 
@@ -14,7 +14,7 @@ export function ShopFacts({ shop, now }: { shop: Restaurant; now: { day: number;
   const t = useT();
   const { travel, diet } = useStore();
   const facts = [
-    t.shop.rating(shop.rating, shop.reviews),
+    ratingText(shop, t),
     hoursText(shop, now, t),
     distanceText(shop, travel, t),
     priceText(shop, t),
@@ -23,7 +23,7 @@ export function ShopFacts({ shop, now }: { shop: Restaurant; now: { day: number;
   else if (diet.halal) facts.push(t.shop.halalUnknown);
   return (
     <ul className="space-y-0.5 leading-snug text-ink-soft">
-      {facts.map((f, i) => (
+      {facts.filter(Boolean).map((f, i) => (
         <li key={f} className={i === 0 ? "font-semibold text-ink" : ""}>{f}</li>
       ))}
     </ul>

@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { customDish, getDish } from "@/lib/dishes";
-import { justPick, type JustPickInput } from "@/lib/justPick";
+import type { JustPickInput } from "@/lib/justPick";
 import { ANY_BUDGET, dietProblem } from "@/lib/matchDishes";
-import { places, type PlacesSource } from "@/lib/places";
+import type { PlacesSource } from "@/lib/places";
 import { seeded } from "@/lib/random";
 import { rankRestaurants, topShops } from "@/lib/rankRestaurants";
 import { openStatus } from "@/lib/time";
+import { justPick, places } from "./sample";
 
 const near = { lat: 3.13, lng: 101.671 };
 const base: JustPickInput = {

@@ -3,6 +3,9 @@ import type { LatLng } from "./types";
 
 export const STATIONS: (LatLng & { name: string })[] = stationData.stations;
 
+export const KL = { lat: 3.139, lng: 101.6869 };
+export const KLANG_VALLEY_KM = 60;
+
 /** "Near MRT/LRT" means within this many metres, in a straight line. */
 export const STATION_WALK_M = 800;
 

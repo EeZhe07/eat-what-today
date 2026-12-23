@@ -1,11 +1,14 @@
 import { getDish } from "./dishes";
+import { shopKey } from "./shopId";
 import type { Verdict } from "./types";
 
 export interface Visit {
   dishId: string;
-  /** Missing on entries saved by the first prototype. */
+  /** Missing when they went to find a shop on Google Maps themselves. */
   shopId?: string;
   at: number;
+  /** Set when all we know is that they looked on Google Maps. */
+  onMaps?: true;
   /** Not set until the person answers "Did you eat it?" */
   verdict?: Verdict;
 }
@@ -27,15 +30,30 @@ export function visitToAsk(history: Visit[], now: number): Visit | null {
   return age >= HOUR && age <= WEEK ? last : null;
 }
 
+/**
+ * Adds the newest choice. Tapping Directions then Call for the same shop is still one
+ * visit. So is looking up a few things on Google Maps in a row: only the last one counts.
+ */
+export function addVisit(history: Visit[], visit: Visit): Visit[] {
+  const last = history[0];
+  const sameTrip =
+    last && !last.verdict &&
+    ((last.dishId === visit.dishId && last.shopId === visit.shopId) || (last.onMaps && visit.at - last.at < HOUR));
+  return [visit, ...history.slice(sameTrip ? 1 : 0)].slice(0, 100);
+}
+
 /** Dishes not to repeat yet. */
 export function restingDishes(history: Visit[], now: number): string[] {
   return history.filter((v) => now - v.at < (v.verdict === "bad" ? REST : WEEK)).map((v) => v.dishId);
 }
 
-/** Shops that got a thumbs down as their latest answer. */
+/** Shops that got a thumbs down as their latest answer, for any dish. */
 export function badShops(history: Visit[]): string[] {
   const latest = new Map<string, Verdict>();
-  for (const v of history) if (v.shopId && v.verdict && !latest.has(v.shopId)) latest.set(v.shopId, v.verdict);
+  for (const v of history) {
+    const key = v.shopId && shopKey(v.shopId);
+    if (key && v.verdict && !latest.has(key)) latest.set(key, v.verdict);
+  }
   return [...latest].filter(([, verdict]) => verdict === "bad").map(([id]) => id);
 }
 

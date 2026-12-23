@@ -2,16 +2,15 @@ import { describe, expect, it } from "vitest";
 import areas from "@/data/areas.json";
 import { DISHES, getDish } from "@/lib/dishes";
 import { distanceText, dishLine, dishName, placeName, problemText, travelText } from "@/lib/format";
-import { justPick } from "@/lib/justPick";
 import { ANY_BUDGET, dietProblem, matchDishes, pickOne, type DishQuery } from "@/lib/matchDishes";
-import { places } from "@/lib/places";
 import { seeded } from "@/lib/random";
 import { nearestShop, passes, type ShopFilter } from "@/lib/rankRestaurants";
 import { STRINGS } from "@/lib/strings";
-import { badShops, restingDishes, tasteScore, visitToAsk, type Visit } from "@/lib/taste";
+import { addVisit, badShops, restingDishes, tasteScore, visitToAsk, type Visit } from "@/lib/taste";
 import { openStatus } from "@/lib/time";
 import { reach, TRAIN_KM, WALK_KM } from "@/lib/travel";
 import type { Diet } from "@/lib/types";
+import { justPick, places } from "./sample";
 
 const kajang = areas.find((a) => a.name === "Kajang")!;
 const free: Diet = { noPork: false, vegetarian: false, halal: false, allergies: [] };
@@ -75,6 +74,25 @@ describe("did you eat it", () => {
   it("rests a dish for a week, or a month after a thumbs down", () => {
     const h = [visit({ at: now - 8 * D, verdict: "good" }), visit({ dishId: "satay", at: now - 8 * D, verdict: "bad" }), visit({ dishId: "sushi", at: now - 31 * D, verdict: "bad" })];
     expect(restingDishes(h, now)).toEqual(["satay"]);
+  });
+  it("counts going to Google Maps as choosing the dish", () => {
+    const h = addVisit([], { dishId: "satay", at: now - 2 * H, onMaps: true });
+    expect(restingDishes(h, now)).toEqual(["satay"]);
+    expect(visitToAsk(h, now)?.dishId).toBe("satay");
+    expect(badShops([{ ...h[0], verdict: "bad" }])).toEqual([]);
+  });
+  it("counts only the last of a few looks in a row, and never drops a real choice", () => {
+    const look = (dishId: string, at: number): Visit => ({ dishId, at, onMaps: true });
+    const ids = (h: Visit[]) => h.map((v) => v.dishId);
+    const looked = addVisit(addVisit([], look("satay", now - 9 * 60_000)), look("ramen", now - 5 * 60_000));
+    expect(ids(looked)).toEqual(["ramen"]);
+    expect(ids(addVisit(looked, visit({ at: now })))).toEqual(["pan-mee"]);
+    // Yesterday's look, an answered one, and a shop they set off for all stay.
+    expect(ids(addVisit([look("satay", now - D)], look("ramen", now)))).toEqual(["ramen", "satay"]);
+    expect(ids(addVisit([{ ...look("satay", now - 60_000), verdict: "good" }], look("ramen", now)))).toEqual(["ramen", "satay"]);
+    expect(ids(addVisit([visit({ at: now - 60_000 })], look("ramen", now)))).toEqual(["ramen", "pan-mee"]);
+    // Directions, then Call, for the same shop.
+    expect(addVisit([visit({ at: now - 60_000 })], visit({ at: now }))).toEqual([visit({ at: now })]);
   });
   it("remembers bad shops, unless a later visit was good", () => {
     expect(badShops([visit({ verdict: "bad" }), visit({ shopId: "s2", verdict: "good" }), visit({ shopId: "s2", verdict: "bad" })])).toEqual(["s1"]);

@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 import { DISHES, customDish, getDish } from "@/lib/dishes";
 import { distanceKm, nearestStation, STATION_WALK_M } from "@/lib/geo";
 import { ANY_BUDGET } from "@/lib/matchDishes";
-import { places } from "@/lib/places";
 import { fairRating, passes, rankRestaurants, type ShopFilter } from "@/lib/rankRestaurants";
 import { clock } from "@/lib/format";
 import { STRINGS } from "@/lib/strings";
 import { klNow, mealFor, openStatus } from "@/lib/time";
 import type { Period } from "@/lib/types";
 import areas from "@/data/areas.json";
+import { places } from "./sample";
 
 const bangsar = { lat: 3.13, lng: 101.671 };
 const noon = { day: 3, minute: 12 * 60 };

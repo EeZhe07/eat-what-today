@@ -21,6 +21,8 @@ export interface Dish {
   vegetarian: boolean;
   line: string;
   lineZh: string;
+  /** Words in a shop's name or type that suggest it really sells this. */
+  signs: string[];
   /** True when the person typed it and it isn't in our list. */
   custom?: boolean;
 }
@@ -68,16 +70,27 @@ export interface Restaurant {
   id: string;
   dishId: string;
   name: string;
+  address: string;
   location: LatLng;
+  /** Infinity when we don't know where the person is. */
   distanceKm: number;
   station: { name: string; metres: number } | null;
+  /** 0 when nobody has reviewed it. */
   rating: number;
   reviews: number;
-  /** Per person, RM. Null when the source doesn't have it. */
-  price: [number, number] | null;
+  /** Per person, RM. Null when not listed. No second number means "and up". */
+  price: [number, number | null] | null;
   phone: string | null;
-  /** Index 0 is Sunday. Empty means closed that day. */
-  hours: Period[][];
+  /** Index 0 is Sunday. An empty day means closed. Null when not listed. */
+  hours: Period[][] | null;
+  website: string | null;
+  mapsUrl: string | null;
+  /** Other companies Google says to credit. Rare. */
+  credits: { name: string; url: string | null }[];
   halalTagged: boolean;
+  /** True when the shop's own name or type says it sells the dish. */
+  named: boolean;
+  /** Place in the search results, 0 first. Lower means a closer match to the dish. */
+  order: number;
   sample: boolean;
 }

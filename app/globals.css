@@ -111,6 +111,8 @@
   .pen-write { animation: write 0.55s cubic-bezier(0.3, 0.1, 0.4, 1) both; }
   @keyframes write { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% -5% -10% 0); } }
 
+  .google-credit { font: 400 0.875rem/1.25rem Roboto, Arial, sans-serif; letter-spacing: normal; color: #5e5e5e; white-space: nowrap; }
+
   .stamp {
     position: absolute;
     right: 1rem;

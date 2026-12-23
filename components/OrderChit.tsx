@@ -14,7 +14,7 @@ export interface SlipLine {
   wrap?: boolean;
 }
 
-export function Slip({ lines, children, className = "" }: { lines: SlipLine[]; children?: ReactNode; className?: string }) {
+export function Slip({ lines, children, foot, className = "" }: { lines: SlipLine[]; children?: ReactNode; foot?: ReactNode; className?: string }) {
   return (
     <div className={`slip ${className}`}>
       <div className="flex flex-wrap gap-x-4 gap-y-1">
@@ -32,6 +32,7 @@ export function Slip({ lines, children, className = "" }: { lines: SlipLine[]; c
             )}
           </div>
         ))}
+        {foot}
       </div>
       {children}
     </div>
