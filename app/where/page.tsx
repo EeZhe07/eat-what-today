@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Header } from "@/components/Header";
@@ -61,6 +62,7 @@ export default function WherePage() {
         <button className={`btn mt-5 w-full ${place?.gps ? "btn-main" : "btn-quiet"}`} aria-pressed={!!place?.gps} onClick={locate} disabled={busy}>
           {busy ? t.where.gpsBusy : t.where.gps}
         </button>
+        <p className="mt-2 text-[0.9375rem] leading-snug text-ink-soft">{t.where.gpsNote} <Link href="/terms" className="font-semibold text-ink underline underline-offset-4">{t.legal.title}</Link></p>
         <p role="status" className="mt-2 font-semibold leading-snug text-chilli">{problem}</p>
 
         <label htmlFor="area" className="mt-4 block font-semibold">{t.where.search}</label>

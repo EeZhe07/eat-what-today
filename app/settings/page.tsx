@@ -58,7 +58,10 @@ export default function SettingsPage() {
 
         <h2 className="mt-7">{t.set.place}</h2>
         <p className="leading-snug">{place && travel ? travelText(travel, place, t, lang) : t.noPlace}</p>
-        <Link href="/where" className="link" onClick={() => update(() => ({ whereNext: "back" }))}>{place && travel ? t.change : t.setPlace}</Link>
+        <p className="flex flex-wrap gap-x-5">
+          <Link href="/where" className="link" onClick={() => update(() => ({ whereNext: "back" }))}>{place && travel ? t.change : t.setPlace}</Link>
+          {place && <button className="link" onClick={() => update(() => ({ place: null, pick: null }))}>{t.set.forgetPlace}</button>}
+        </p>
 
         <h2 className="mt-5">{t.set.history}</h2>
         <p className="leading-snug">{eaten.length ? eaten.join(t.comma) : t.set.historyNone}</p>
@@ -67,6 +70,7 @@ export default function SettingsPage() {
 
         <h2 className="mt-7">{t.set.sources}</h2>
         <p className="text-[0.9375rem] leading-snug text-ink-soft">{t.set.sourcesNote}</p>
+        <Link href="/terms" className="link">{t.legal.title}</Link>
       </main>
     </>
   );

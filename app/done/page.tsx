@@ -42,7 +42,7 @@ export default function DonePage() {
               { label: t.chit.shop, value: shop.name },
               { label: t.chit.open, value: hoursText(shop, now, t) },
             ]}
-            foot={<GoogleCredit shops={[shop]} />}
+            foot={<GoogleCredit shops={[shop]} className="rotate-1" />}
           />
           <div className="absolute bottom-3 left-5"><Plate dish={dish} size={56} /></div>
           <span className="stamp">{t.done.stamp}</span>
