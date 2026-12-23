@@ -3,6 +3,7 @@ import { getDish } from "./dishes";
 import { walkMinutes } from "./geo";
 import type { Order, Place } from "./store";
 import type { Strings } from "./strings";
+import { becauseOf, type Visit } from "./taste";
 import { hourMinute, openStatus } from "./time";
 import type { Avoid, Budget, Dish, Lang, Restaurant, Travel } from "./types";
 
@@ -10,6 +11,17 @@ import type { Avoid, Budget, Dish, Lang, Restaurant, Travel } from "./types";
 export const dishName = (d: Dish, lang: Lang) => (lang === "zh" && d.zh ? d.zh : d.en);
 export const dishOtherName = (d: Dish, lang: Lang) => (d.zh ? (lang === "zh" ? d.en : d.zh) : "");
 export const dishLine = (d: Dish, t: Strings, lang: Lang) => (d.custom ? t.dishes.customLine : lang === "zh" ? d.lineZh : d.line);
+
+/**
+ * Why we suggested it, or "" when past answers had nothing to do with it. `asked` is for
+ * dishes they steered us to, such as by choosing the cuisine: then liking another one isn't why.
+ */
+export function likedText(history: Visit[], d: Dish, t: Strings, lang: Lang, asked = false): string {
+  const id = becauseOf(history, d.id);
+  if (id === d.id) return t.ate.again;
+  const liked = id && !asked && getDish(id);
+  return liked ? t.ate.because(dishName(liked, lang)) : "";
+}
 
 export function placeName(p: Pick<Place, "label" | "gps">, t: Strings, lang: Lang): string {
   if (p.gps) return t.where.gpsLabel;

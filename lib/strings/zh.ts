@@ -29,6 +29,8 @@ export const zh: Strings = {
     bad: "👎 不好吃",
     skipped: "没去",
     thanks: "记住了，下次会选得更准。",
+    again: "你上次说这个好吃。",
+    because: (dish) => `因为你喜欢吃${dish}。`,
   },
   cuisine: {
     title: "想吃哪一种？",
