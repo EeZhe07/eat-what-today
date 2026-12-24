@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Header } from "@/components/Header";
+import { HomeIconTip } from "@/components/HomeIconTip";
 import { Toggle } from "@/components/Toggle";
 import { HALAL_SWITCH } from "@/lib/config";
 import { getDish } from "@/lib/dishes";
@@ -67,6 +68,8 @@ export default function SettingsPage() {
         <p className="leading-snug">{eaten.length ? eaten.join(t.comma) : t.set.historyNone}</p>
         <p className="mt-1 text-[0.9375rem] leading-snug text-ink-soft">{t.set.historySub}</p>
         {history.length > 0 && <button className="link" onClick={() => update(() => ({ history: [] }))}>{t.set.forget}</button>}
+
+        <div className="mt-7"><HomeIconTip /></div>
 
         <h2 className="mt-7">{t.set.sources}</h2>
         <p className="text-[0.9375rem] leading-snug text-ink-soft">{t.set.sourcesNote}</p>

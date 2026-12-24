@@ -9,11 +9,13 @@ import { ShopActions } from "@/components/ShopActions";
 import { SampleTag, ShopFacts } from "@/components/ShopFacts";
 import { Trouble } from "@/components/Trouble";
 import { getDish } from "@/lib/dishes";
+import { findMe, isOld } from "@/lib/locate";
 import { places, problemOf, type Problem } from "@/lib/places";
 import { readShopId } from "@/lib/shopId";
 import { clock, dishLine, dishName } from "@/lib/format";
 import { toggle, update, useReady, useStore, useT } from "@/lib/store";
 import type { Strings } from "@/lib/strings";
+import { goodShops } from "@/lib/taste";
 import { klNow } from "@/lib/time";
 import type { Period, Restaurant } from "@/lib/types";
 
@@ -32,7 +34,7 @@ export default function PlacePage() {
   const id = readId(useParams<{ id: string }>().id);
   const ready = useReady();
   const t = useT();
-  const { place, savedShops, lang } = useStore();
+  const { place, savedShops, history, lang } = useStore();
   const [shop, setShop] = useState<Restaurant | null | undefined>(undefined);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [tries, setTries] = useState(0);
@@ -41,7 +43,10 @@ export default function PlacePage() {
   useEffect(() => {
     if (!ready) return;
     let current = true;
-    places.get(id, place).then(
+    // Show the shop now, without a distance from where they used to be. That comes once the phone answers.
+    const old = isOld(place);
+    if (old) void findMe();
+    places.get(id, old ? null : place).then(
       (s) => { if (current) { setShop(s); setProblem(null); } },
       (e) => { if (current) setProblem(problemOf(e)); },
     );
@@ -57,6 +62,7 @@ export default function PlacePage() {
   const dish = shop && getDish(shop.dishId);
   if (!shop || !dish) return (<><Header /><main className="px-5"><h1>{t.shop.missing}</h1></main></>);
   const saved = savedShops.includes(shop.id);
+  const liked = goodShops(history).has(shop.id);
 
   return (
     <>
@@ -66,9 +72,10 @@ export default function PlacePage() {
           <h1>{shop.name}{shop.sample && <SampleTag />}</h1>
           <Plate dish={dish} size={76} />
         </div>
-        <p className="mt-1 text-lg font-semibold text-jade">{t.shop[shop.named ? "serves" : "mayServe"](dishName(dish, lang))}</p>
+        <p className="mt-1 text-lg font-semibold text-jade">{t.shop[shop.named || liked ? "serves" : "mayServe"](dishName(dish, lang))}</p>
         <p className="mb-4 leading-snug">{dishLine(dish, t, lang)}</p>
-        {!shop.named && <p className="mb-4 font-semibold leading-snug">{t.shop.unsure(dishName(dish, lang))}</p>}
+        {liked && <p className="mb-4 font-semibold leading-snug">{t.ate.here}</p>}
+        {!shop.named && !liked && <p className="mb-4 font-semibold leading-snug">{t.shop.unsure(dishName(dish, lang))}</p>}
         <ShopFacts shop={shop} now={now} />
         {shop.address && <p className="mt-0.5 leading-snug text-ink-soft">{shop.address}</p>}
         <button className="link mt-1" aria-pressed={saved} onClick={() => update((s) => ({ savedShops: toggle(s.savedShops, shop.id) }))}>

@@ -30,6 +30,8 @@ To check how good Google's shop data is, run `npm run data-check -- --one` (1 se
 | `lib/strings/en.ts`, `zh.ts` | Every word the app shows |
 | `lib/matchDishes.ts` | Which dishes get suggested. Diet and allergy rules always win |
 | `lib/taste.ts` | What "Did you eat it?" changes |
+| `lib/locate.ts` | Asking the phone where they are, and when to ask again |
+| `lib/homeIcon.ts` | Which phones get the home screen icon tip |
 | `lib/travel.ts` | Walk, MRT/LRT and drive distances |
 | `lib/places.ts` | Where shops come from, and remembering answers during one visit |
 | `lib/google.ts` | Turning Google's answer into our shops: hours, prices, holidays |

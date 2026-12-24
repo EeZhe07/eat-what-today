@@ -81,6 +81,6 @@ export const samplePlaces: PlacesSource = {
     if (!dish || !Number.isInteger(index) || index < 0 || index >= SHOPS_PER_DISH) return null;
     if (!Number.isFinite(origin.lat) || !Number.isFinite(origin.lng)) return null;
     const shop = build(dish, origin, index);
-    return near ? { ...shop, distanceKm: distanceKm(near, shop.location) } : shop;
+    return { ...shop, distanceKm: near ? distanceKm(near, shop.location) : Infinity };
   },
 };

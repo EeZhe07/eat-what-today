@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Header } from "@/components/Header";
 import areas from "@/data/areas.json";
 import { placeName } from "@/lib/format";
-import { distanceKm, KL, KLANG_VALLEY_KM } from "@/lib/geo";
-import { update, useStore, useT, type State } from "@/lib/store";
+import { findMe, isOld, type NoPlace } from "@/lib/locate";
+import { getState, update, useStore, useT, type State } from "@/lib/store";
 import { DRIVE_KM } from "@/lib/travel";
 import type { Way } from "@/lib/types";
 
@@ -16,32 +16,32 @@ const WAYS: Way[] = ["walk", "train", "drive"];
 export default function WherePage() {
   const router = useRouter();
   const t = useT();
-  const { place, travel, lang, whereNext } = useStore();
+  const { place: last, travel, lang, whereNext } = useStore();
+  const [opened] = useState(() => Date.now());
+  // Where the phone was last time doesn't count as an answer.
+  const place = isOld(last, opened) ? null : last;
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState("");
+  const [problem, setProblem] = useState<NoPlace | null>(null);
 
   // Any change here makes an earlier "just pick" out of date.
   const set = (change: Partial<State>) => update(() => ({ ...change, pick: null }));
 
-  const locate = () => {
-    if (!navigator.geolocation) return setProblem(t.where.gpsFail);
+  const locate = useCallback(async () => {
     setBusy(true);
-    setProblem("");
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        setBusy(false);
-        const here = { lat: coords.latitude, lng: coords.longitude };
-        if (distanceKm(here, KL) > KLANG_VALLEY_KM) return setProblem(t.where.gpsFar);
-        set({ place: { ...here, label: "gps", gps: true } });
-      },
-      () => {
-        setBusy(false);
-        setProblem(t.where.gpsFail);
-      },
-      { timeout: 10_000, maximumAge: 300_000 },
-    );
-  };
+    setProblem(null);
+    const wrong = await findMe();
+    setBusy(false);
+    setProblem(wrong);
+    if (!wrong) update(() => ({ pick: null }));
+  }, []);
+
+  useEffect(() => {
+    // The shop screens send them here with the reason when the phone couldn't say where they are.
+    const why = window.location.hash.slice(1);
+    if (why === "fail" || why === "far") setProblem(why);
+    else if (isOld(getState().place)) void locate();
+  }, [locate]);
 
   const q = text.trim().toLowerCase();
   const matches = areas.filter((a) => a.name.toLowerCase().includes(q) || a.zh.includes(q));
@@ -63,13 +63,13 @@ export default function WherePage() {
           {busy ? t.where.gpsBusy : t.where.gps}
         </button>
         <p className="mt-2 text-[0.9375rem] leading-snug text-ink-soft">{t.where.gpsNote} <Link href="/terms" className="font-semibold text-ink underline underline-offset-4">{t.legal.title}</Link></p>
-        <p role="status" className="mt-2 font-semibold leading-snug text-chilli">{problem}</p>
+        <p role="status" className="mt-2 font-semibold leading-snug text-chilli">{problem && t.where[problem === "far" ? "gpsFar" : "gpsFail"]}</p>
 
         <label htmlFor="area" className="mt-4 block font-semibold">{t.where.search}</label>
         <input id="area" className="field mt-2" value={text} autoComplete="off" placeholder={t.where.searchHint} onChange={(e) => setText(e.target.value)} />
         <div className="mt-3 flex flex-wrap gap-2">
           {[...extra, ...list].map((a) => (
-            <button key={a.name} className="chip" aria-pressed={place?.label === a.name} onClick={() => { set({ place: { lat: a.lat, lng: a.lng, label: a.name } }); setText(""); setProblem(""); }}>
+            <button key={a.name} className="chip" aria-pressed={place?.label === a.name} onClick={() => { set({ place: { lat: a.lat, lng: a.lng, label: a.name } }); setText(""); setProblem(null); }}>
               {placeName({ label: a.name }, t, lang)}
             </button>
           ))}
