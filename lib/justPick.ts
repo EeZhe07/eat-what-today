@@ -17,6 +17,8 @@ export interface JustPickInput {
   diet: Diet;
   recent: string[];
   taste?: (dishId: string) => number;
+  /** Shops they liked before, from goodShops(). */
+  liked?: Set<string>;
   noDishes: string[];
   noShops: string[];
   /** Set for "Not this shop": try the same dish somewhere else first. */
@@ -33,6 +35,7 @@ export type Picked = { dish: Dish; shop: Restaurant; switched: boolean } | { dis
 const likely = (s: Restaurant) => (s.named || s.order < 3) && s.reviews >= FEW_REVIEWS;
 
 export async function justPick(q: JustPickInput): Promise<Picked | null> {
+  const good = (s: Restaurant) => !!q.liked?.has(s.id) || likely(s);
   const source = q.source ?? places;
   const noShops = new Set(q.noShops.map(shopKey));
   const skip = [...q.noDishes];
@@ -66,12 +69,13 @@ export async function justPick(q: JustPickInput): Promise<Picked | null> {
       halalOnly: q.diet.halal,
       budget: q.budget,
       now: q.now,
+      liked: q.liked,
     }).filter((s) => !noShops.has(shopKey(s.id)));
-    const shop = open.find(likely) ?? open[0];
+    const shop = open.find(good) ?? open[0];
     if (shop) {
       const pick = { dish, shop, switched: !!q.keepDish && dish.id !== q.keepDish };
       // A shop that may not sell the dish is only a last resort, unless they asked to keep this dish.
-      if (likely(shop) || dish.id === q.keepDish) return pick;
+      if (good(shop) || dish.id === q.keepDish) return pick;
       maybe ??= pick;
     }
     skip.push(dish.id);

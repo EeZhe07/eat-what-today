@@ -8,6 +8,9 @@ export const RESULT_SIZE = 5;
 /** Below this, nobody much has been, so it may be gone or not really a shop. */
 export const FEW_REVIEWS = 10;
 
+/** Minutes. Any less and they may not get there in time. */
+const CLOSING_SOON = 45;
+
 export interface ShopFilter {
   maxKm: number;
   nearStation: boolean;
@@ -16,6 +19,8 @@ export interface ShopFilter {
   halalOnly: boolean;
   budget: Budget;
   now: { day: number; minute: number };
+  /** Shops they've eaten at and liked, from goodShops(). These come first. */
+  liked?: Set<string>;
 }
 
 /** A 4.9 from 8 people shouldn't beat a 4.6 from 900. */
@@ -43,9 +48,16 @@ function score(r: Restaurant, f: ShopFilter): number {
   if (r.station) s += 0.2;
   const status = openStatus(r.hours, f.now);
   if (!status.open) s -= 3;
-  else if (status.minutesLeft < 45) s -= 1;
+  else if (status.minutesLeft < CLOSING_SOON) s -= 1;
   if (r.price && (r.price[0] >= f.budget.max || (r.price[1] ?? Infinity) <= f.budget.min)) s -= 1.5;
   return s;
+}
+
+/** Their own thumbs up beats any score, as long as there's time to eat there. */
+function favourite(r: Restaurant, f: ShopFilter): boolean {
+  if (!f.liked?.has(r.id)) return false;
+  const status = openStatus(r.hours, f.now);
+  return status.open && status.minutesLeft >= CLOSING_SOON;
 }
 
 /** Filters and sorts best first. A shop that came up for two dishes is still in here twice. */
@@ -53,8 +65,8 @@ export function rankRestaurants(list: Restaurant[], f: ShopFilter): Restaurant[]
   const seen = new Set<string>();
   return list
     .filter((r) => passes(r, f))
-    .map((r) => ({ r, s: score(r, f) }))
-    .sort((a, b) => b.s - a.s)
+    .map((r) => ({ r, s: score(r, f), first: favourite(r, f) }))
+    .sort((a, b) => Number(b.first) - Number(a.first) || b.s - a.s)
     .filter(({ r }) => !seen.has(r.id) && seen.add(r.id))
     .map(({ r }) => r);
 }

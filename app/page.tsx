@@ -2,16 +2,21 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Header } from "@/components/Header";
 import { AskAte } from "@/components/AskAte";
+import { HomeIconTip } from "@/components/HomeIconTip";
 import { placeName } from "@/lib/format";
 import { EMPTY_ORDER, update, useStore, useT } from "@/lib/store";
+import { visitToAsk } from "@/lib/taste";
 
 export default function Home() {
   const router = useRouter();
   const t = useT();
-  const { place, travel, lang } = useStore();
+  const { place, travel, lang, history, iconTipOff } = useStore();
+  const [now] = useState(() => Date.now());
+  // Only once they've used the app, and never on top of "Did you eat it?"
+  const iconTip = !iconTipOff && history.length > 0 && !visitToAsk(history, now);
 
   const pick = () => {
     update(() => ({ pick: null, whereNext: "/pick" }));
@@ -34,6 +39,7 @@ export default function Home() {
           </Link>
         </p>
         <AskAte />
+        {iconTip && <HomeIconTip onHide={() => update(() => ({ iconTipOff: true }))} />}
         <div className="mt-4 grid flex-1 grid-rows-2 gap-3">
           <button onClick={pick} className="flex min-h-40 flex-col justify-end overflow-hidden rounded-2xl bg-chilli p-5 text-left text-white active:brightness-90">
             <Dice />

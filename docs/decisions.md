@@ -10,6 +10,9 @@
 - **Nothing close:** search only the ticked dishes, then show the nearest shop honestly. "Just pick for me" tries up to 4 dishes.
 - **"Did you eat it?"** is asked once, from an hour to a week later. A dish rests for a week, or a month after a thumbs down. "Just pick for me" also skips that shop from then on.
 - **"Because you liked..."** shows under a dish only when a past thumbs up moved it up: the same dish, or another of the same cuisine. It uses what's saved on the phone, so it costs no searches. We leave out the cuisine reason when they chose the cuisine or typed the dish themselves.
+- **Where they are is checked again** (agreed 24 December 2026). A location from the phone is trusted for 10 minutes. After that we ask the phone again before looking for shops, and if it can't say, they choose a place. We never search near the old one. Moving less than 200 m counts as the same spot, so it doesn't use another search. Areas chosen by hand stay.
+- **Shops they liked come first** (agreed 24 December 2026) for the dish they liked there, if the shop is open for at least 45 more minutes and within reach. A later thumbs down there ends it. It only works when Google lists that shop again: we don't use an extra lookup to add it.
+- **Home screen icon tip** (agreed 24 December 2026): shown on phones after the first choice, until they put it away. Settings always has it. On iPhone the icon keeps its own data, so allergies and other food settings must be set again there, and the tip says so. Safari can delete a site's saved data after 7 days of use without a visit.
 
 ## Testing
 

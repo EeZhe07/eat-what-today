@@ -13,6 +13,7 @@ import { ANY_BUDGET, dietProblem } from "@/lib/matchDishes";
 import { shopUrl } from "@/lib/mapsLinks";
 import { places, problemOf, type Problem } from "@/lib/places";
 import { EMPTY_ORDER, toggle, update, useReady, useStore, useT, wentToMaps } from "@/lib/store";
+import { goodShops } from "@/lib/taste";
 import { klNow } from "@/lib/time";
 import type { Restaurant } from "@/lib/types";
 
@@ -23,7 +24,7 @@ export default function SavedPage() {
   const router = useRouter();
   const ready = useReady();
   const t = useT();
-  const { savedDishes, savedShops, place, travel, diet, lang } = useStore();
+  const { savedDishes, savedShops, place, travel, diet, history, lang } = useStore();
   // Null means Google no longer has it.
   const [shops, setShops] = useState<{ id: string; shop: Restaurant | Problem | null }[]>([]);
   const [showing, setShowing] = useState(FEW);
@@ -42,6 +43,7 @@ export default function SavedPage() {
   };
 
   if (!ready) return <Header />;
+  const liked = goodShops(history);
   const dishes = savedDishes.flatMap((id) => getDish(id) ?? []);
   const problem = shops.map((s) => s.shop).find((s) => typeof s === "string");
 
@@ -97,7 +99,7 @@ export default function SavedPage() {
             <li key={s.id} className="flex items-center gap-3 border-b border-marble-deep py-3">
               <Link href={`/place/${encodeURIComponent(s.id)}`} className="min-w-0 flex-1">
                 <span className="block text-lg font-bold leading-tight">{s.name}{s.sample && <SampleTag />}</span>
-                <span className="block text-ink-soft">{dish && t.shop[s.named ? "serves" : "mayServe"](dishName(dish, lang))}</span>
+                <span className="block text-ink-soft">{dish && t.shop[s.named || liked.has(s.id) ? "serves" : "mayServe"](dishName(dish, lang))}</span>
                 <span className="block text-ink-soft">{hoursText(s, now, t)}</span>
               </Link>
               <button className="link px-1" aria-label={`${t.saved.remove} ${s.name}`} onClick={drop}>{t.saved.remove}</button>

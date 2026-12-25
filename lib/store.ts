@@ -12,6 +12,8 @@ export interface Place extends LatLng {
   label: string;
   /** True when it came from the phone's location. */
   gps?: boolean;
+  /** When the phone last said so. Not set for an area chosen by hand. */
+  at?: number;
 }
 
 export interface Order {
@@ -53,6 +55,8 @@ export interface State {
   history: Visit[];
   savedDishes: string[];
   savedShops: string[];
+  /** They've added the home screen icon, or don't want the tip. Settings still has it. */
+  iconTipOff: boolean;
 }
 
 export const EMPTY_ORDER: Order = {
@@ -79,6 +83,7 @@ const DEFAULT: State = {
   history: [],
   savedDishes: [],
   savedShops: [],
+  iconTipOff: false,
 };
 
 const KEY = "eat-what-today:1";
