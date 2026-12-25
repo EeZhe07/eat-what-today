@@ -42,7 +42,7 @@ export interface DishMatch {
 
 /** Diet and allergies. Nothing may ever override this. */
 export function dietProblem(dish: Dish, diet: Diet): string | null {
-  if ((diet.noPork || diet.halal) && dish.contains.includes("pork")) return "pork";
+  if ((diet.noPork || diet.halal) && (dish.contains.includes("pork") || dish.soldWithPork)) return "pork";
   if (diet.halal && dish.contains.includes("alcohol")) return "alcohol";
   const allergy = diet.allergies.find((a) => dish.contains.includes(a));
   if (allergy) return allergy;

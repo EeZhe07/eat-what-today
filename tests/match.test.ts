@@ -63,6 +63,10 @@ describe("exclusions always win", () => {
     for (const [id, list] of Object.entries(added))
       for (const a of list) expect(dietProblem(getDish(id)!, { ...free, allergies: [a] }), `${id} ${a}`).toBe(a);
   });
+  it("hides chicken rice from people who don't eat pork, because most stalls sell both", () => {
+    expect(dietProblem(getDish("chicken-rice")!, { ...free, noPork: true })).toBe("pork");
+    expect(dietProblem(getDish("chicken-rice")!, free)).toBeNull();
+  });
   it("beats a craving", () => {
     const out = matchDishes({ ...base, want: ["spicy"], avoid: ["spicy"] });
     expect(out.every((m) => !m.dish.flavours.includes("spicy"))).toBe(true);

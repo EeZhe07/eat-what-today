@@ -110,6 +110,8 @@ export const en = {
     next: (n: number) => (n === 0 ? "Tick at least one" : n === 1 ? "Find shops" : `Find shops for ${n} dishes`),
     blocked: (dish: string, what: string) =>
       `${dish} usually has ${what}, and your settings say no. Change it in Settings if that's wrong.`,
+    soldWithPork: (dish: string) =>
+      `Most places that sell ${dish.toLowerCase()} also sell pork, and your settings say no pork. Change it in Settings if that's wrong.`,
     none: "No dish fits all of that.",
     noneFix: "Take away one thing you ruled out, or try another kind of food.",
     editCraving: "Change my answers",

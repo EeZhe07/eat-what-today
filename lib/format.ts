@@ -49,6 +49,13 @@ export function problemText(p: string, t: Strings): string {
   return p === "pork" || p === "alcohol" ? t.set.ingredients[p] : t.set.ingredients.other;
 }
 
+/** Tells the person why their settings hide a dish. */
+export function blockedText(dish: Dish, problem: string, t: Strings, lang: Lang): string {
+  const name = dishName(dish, lang);
+  if (problem === "pork" && !dish.contains.includes("pork")) return t.dishes.soldWithPork(name);
+  return t.dishes.blocked(name, problemText(problem, t));
+}
+
 export const foodText = (o: Order, t: Strings) => o.typed || (o.cuisine ? t.cuisine.names[o.cuisine] : "");
 
 export const clock = (minute: number, t: Strings) => t.shop.clock(...hourMinute(minute));

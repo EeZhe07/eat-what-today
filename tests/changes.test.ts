@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import areas from "@/data/areas.json";
 import { DISHES, getDish } from "@/lib/dishes";
-import { distanceText, dishLine, dishName, likedText, placeName, problemText, travelText } from "@/lib/format";
+import { blockedText, distanceText, dishLine, dishName, likedText, placeName, problemText, travelText } from "@/lib/format";
 import { ANY_BUDGET, dietProblem, matchDishes, pickOne, type DishQuery } from "@/lib/matchDishes";
 import { seeded } from "@/lib/random";
 import { nearestShop, passes, type ShopFilter } from "@/lib/rankRestaurants";
@@ -171,6 +171,8 @@ describe("two languages", () => {
     expect(travelText({ way: "walk", driveKm: 5 }, place, STRINGS.zh, "zh")).toBe("加影，走路能到");
     expect(travelText({ way: "drive", driveKm: 10 }, place, STRINGS.en, "en")).toBe("Within 10 km of Kajang");
     expect(problemText("pork", STRINGS.zh)).toBe("猪肉");
+    expect(blockedText(getDish("bak-kut-teh")!, "pork", STRINGS.en, "en")).toContain("usually has pork");
+    expect(blockedText(getDish("chicken-rice")!, "pork", STRINGS.en, "en")).toContain("Most places that sell chicken rice also sell pork");
     expect(problemText("meat or fish", STRINGS.zh)).toBe("肉或鱼");
   });
   it("shows walking time on foot and kilometres by car", async () => {
