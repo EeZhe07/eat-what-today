@@ -7,7 +7,7 @@ import { DishPicture } from "@/components/DishPicture";
 import { Header } from "@/components/Header";
 import { OrderChit } from "@/components/OrderChit";
 import { customDish, getDish } from "@/lib/dishes";
-import { dishLine, dishName, dishOtherName, likedText, problemText } from "@/lib/format";
+import { blockedText, dishLine, dishName, dishOtherName, likedText } from "@/lib/format";
 import { ANY_BUDGET, dietProblem, findByText, LIST_SIZE, matchDishes, type DishMatch } from "@/lib/matchDishes";
 import { seeded } from "@/lib/random";
 import { recentDishes, toggle, update, updateOrder, useReady, useStore, useT, type State } from "@/lib/store";
@@ -82,7 +82,7 @@ export default function DishesPage() {
         <h1>{order.typed ? t.dishes.typedTitle(order.typed) : t.dishes.title}</h1>
         {shown.length > 1 && <p className="mt-1 text-lg text-ink-soft">{t.dishes.sub}</p>}
         {blocked.map((d) => (
-          <p key={d.id} className="mt-3 font-semibold leading-snug">{t.dishes.blocked(dishName(d, lang), problemText(dietProblem(d, diet)!, t))}</p>
+          <p key={d.id} className="mt-3 font-semibold leading-snug">{blockedText(d, dietProblem(d, diet)!, t, lang)}</p>
         ))}
         {repeated && <p role="status" className="mt-3 font-semibold leading-snug">{t.dishes.allSeen}</p>}
 

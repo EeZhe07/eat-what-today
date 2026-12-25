@@ -92,6 +92,7 @@ export const zh: Strings = {
     saved: "已收藏",
     next: (n) => (n === 0 ? "至少选一个" : n === 1 ? "找店家" : `找这 ${n} 道菜的店家`),
     blocked: (dish, what) => `${dish}一般含有${what}，你的设置里说不要。如果不对，可以到设置更改。`,
+    soldWithPork: (dish) => `卖${dish}的店大多也卖猪肉，你的设置里说不吃猪肉。如果不对，可以到设置更改。`,
     none: "没有完全符合的菜。",
     noneFix: "少排除一样，或者换另一种餐。",
     editCraving: "改我的答案",
