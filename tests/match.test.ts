@@ -21,8 +21,12 @@ describe("dish list", () => {
     for (const c of Object.keys(STRINGS.en.cuisine.names).filter((x) => x !== "any")) expect(DISHES.some((d) => d.cuisine === c), c).toBe(true);
   });
   it("counts dishes that may have pork as pork", () => {
-    const unsure = ["mixed-rice", "curry-mee", "yong-tau-foo", "mala-xiang-guo", "kuey-teow-soup", "fish-head-noodles", "porridge", "sandwich", "kimbap", "boat-noodles"];
+    const unsure = ["mixed-rice", "curry-mee", "yong-tau-foo", "mala-xiang-guo", "kuey-teow-soup", "fish-head-noodles", "porridge", "kimbap"];
     for (const id of unsure) expect(dietProblem(getDish(id)!, { ...free, noPork: true }), id).toBe("pork");
+  });
+  it("shows dishes from mostly pork-free shops to people who don't eat pork", () => {
+    for (const id of ["nasi-campur", "nasi-kandar", "nasi-goreng", "ayam-gepuk", "maggi-goreng", "nasi-briyani", "gyudon", "pho", "sandwich", "boat-noodles"])
+      expect(dietProblem(getDish(id)!, { ...free, noPork: true }), id).toBeNull();
   });
   it("never calls a dish with meat or fish vegetarian", () => {
     for (const d of DISHES.filter((x) => x.vegetarian))
@@ -63,8 +67,16 @@ describe("exclusions always win", () => {
     for (const [id, list] of Object.entries(added))
       for (const a of list) expect(dietProblem(getDish(id)!, { ...free, allergies: [a] }), `${id} ${a}`).toBe(a);
   });
-  it("hides chicken rice and duck rice from people who don't eat pork, because most stalls sell both", () => {
-    for (const id of ["chicken-rice", "duck-rice"]) {
+  it("knows the allergies decided for the 26 new dishes", () => {
+    const added: Record<string, Allergy[]> = {
+      "mixed-rice": ["peanut"], "nasi-campur": ["peanut"], "pork-noodles": ["seafood"], porridge: ["peanut"],
+      "ayam-gepuk": ["seafood", "peanut"], "maggi-goreng": ["peanut"], "nasi-briyani": ["egg", "peanut"], "mee-rebus": ["peanut"], "fish-head-noodles": ["dairy"],
+    };
+    for (const [id, list] of Object.entries(added))
+      for (const a of list) expect(dietProblem(getDish(id)!, { ...free, allergies: [a] }), `${id} ${a}`).toBe(a);
+  });
+  it("hides chicken rice, duck rice and beef noodles from people who don't eat pork, because most shops are Chinese and sell pork too", () => {
+    for (const id of ["chicken-rice", "duck-rice", "beef-noodles"]) {
       expect(dietProblem(getDish(id)!, { ...free, noPork: true }), id).toBe("pork");
       expect(dietProblem(getDish(id)!, free), id).toBeNull();
     }
