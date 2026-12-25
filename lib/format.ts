@@ -9,7 +9,8 @@ import type { Avoid, Budget, Dish, Lang, Restaurant, Travel } from "./types";
 
 /** The name to lead with. Typed dishes only have the words the person typed. */
 export const dishName = (d: Dish, lang: Lang) => (lang === "zh" && d.zh ? d.zh : d.en);
-export const dishOtherName = (d: Dish, lang: Lang) => (d.zh ? (lang === "zh" ? d.en : d.zh) : "");
+/** Empty when both languages use the same name, such as ayam gepuk. */
+export const dishOtherName = (d: Dish, lang: Lang) => (d.zh && d.zh !== d.en ? (lang === "zh" ? d.en : d.zh) : "");
 export const dishLine = (d: Dish, t: Strings, lang: Lang) => (d.custom ? t.dishes.customLine : lang === "zh" ? d.lineZh : d.line);
 
 /**

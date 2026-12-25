@@ -59,6 +59,7 @@ export const zh: Strings = {
       japanese: "日本餐",
       korean: "韩国餐",
       thai: "泰国餐",
+      vietnamese: "越南餐",
       any: "都可以",
     },
   },

@@ -60,6 +60,7 @@ export const en = {
       japanese: "Japanese",
       korean: "Korean",
       thai: "Thai",
+      vietnamese: "Vietnamese",
       any: "Anything lah",
     } satisfies Record<Cuisine | "any", string>,
   },

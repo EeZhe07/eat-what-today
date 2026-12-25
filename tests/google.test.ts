@@ -87,6 +87,15 @@ describe("reading the rest of a Google shop", () => {
     expect(says("dai-chow", "Test 大炒 Restoran")).toBe(true);
     expect(says("dai-chow", "Test 海南鸡饭店", ["chinese_restaurant"])).toBe(false);
     expect(says("satay", "Red Card Cafe @ Medan Sate Kajang")).toBe(false);
+    expect(says("mixed-rice", "Test 经济饭 Restoran")).toBe(true);
+    expect(says("kuey-teow-soup", "Test Kuey Teow Th'ng")).toBe(true);
+    expect(says("char-siu-rice", "Test 日式烧肉", ["japanese_restaurant"])).toBe(false);
+    expect(says("nasi-goreng", "Test 炒饭", ["chinese_restaurant"])).toBe(false);
+    expect(says("fish-head-noodles", "Test Curry Fish Head")).toBe(false);
+    expect(says("ayam-gepuk", "Ayam Gepuk Test")).toBe(true);
+    expect(says("ayam-penyet", "Ayam Gepuk Test")).toBe(false);
+    expect(says("kimbap", "Test", ["korean_restaurant"])).toBe(false);
+    expect(says("pho", "Test", ["vietnamese_restaurant"])).toBe(true);
     expect(says("salad-bowl", "Test Poke Bowl")).toBe(false);
     expect(saysDish(customDish("Cendol"), "Cendol Bakar", [])).toBe(true);
     for (const d of DISHES) expect(d.signs.length, d.id).toBeGreaterThan(0);

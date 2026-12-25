@@ -8,7 +8,7 @@ import { ANY_BUDGET } from "@/lib/matchDishes";
 import { updateOrder, useStore, useT } from "@/lib/store";
 import type { Cuisine } from "@/lib/types";
 
-const OPTIONS: (Cuisine | "any")[] = ["chinese", "malay", "indian", "western", "japanese", "korean", "thai", "any"];
+const OPTIONS: (Cuisine | "any")[] = ["chinese", "malay", "indian", "western", "japanese", "korean", "thai", "vietnamese", "any"];
 
 export default function CuisinePage() {
   const router = useRouter();
@@ -32,7 +32,7 @@ export default function CuisinePage() {
         <h1>{t.cuisine.title}</h1>
         <div className="mt-5 grid grid-cols-2 gap-3">
           {OPTIONS.map((c) => (
-            <button key={c} className="tile" aria-pressed={order.cuisine === c && !order.typed} onClick={() => choose(c)}>
+            <button key={c} className={`tile ${c === "any" ? "col-span-2" : ""}`} aria-pressed={order.cuisine === c && !order.typed} onClick={() => choose(c)}>
               {t.cuisine.names[c]}
             </button>
           ))}

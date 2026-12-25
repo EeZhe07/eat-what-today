@@ -1,4 +1,4 @@
-export type Cuisine = "chinese" | "malay" | "indian" | "western" | "japanese" | "korean" | "thai";
+export type Cuisine = "chinese" | "malay" | "indian" | "western" | "japanese" | "korean" | "thai" | "vietnamese";
 export type Flavour = "spicy" | "sour" | "sweet" | "light" | "soupy" | "rich";
 export type Kind = "rice" | "noodles" | "soup" | "grill" | "bread" | "bites" | "plate" | "salad";
 export type Ingredient = "pork" | "beef" | "seafood" | "peanut" | "egg" | "dairy" | "gluten" | "soy" | "alcohol";
