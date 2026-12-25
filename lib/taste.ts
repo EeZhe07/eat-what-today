@@ -47,14 +47,26 @@ export function restingDishes(history: Visit[], now: number): string[] {
   return history.filter((v) => now - v.at < (v.verdict === "bad" ? REST : WEEK)).map((v) => v.dishId);
 }
 
-/** Shops that got a thumbs down as their latest answer, for any dish. */
-export function badShops(history: Visit[]): string[] {
+/** Shops whose latest answer was this one. `name` says what counts as the same shop. */
+function shopsRated(history: Visit[], wanted: Verdict, name: (shopId: string) => string): string[] {
   const latest = new Map<string, Verdict>();
   for (const v of history) {
-    const key = v.shopId && shopKey(v.shopId);
+    const key = v.shopId && name(v.shopId);
     if (key && v.verdict && !latest.has(key)) latest.set(key, v.verdict);
   }
-  return [...latest].filter(([, verdict]) => verdict === "bad").map(([id]) => id);
+  return [...latest].filter(([, verdict]) => verdict === wanted).map(([id]) => id);
+}
+
+/** Shops that got a thumbs down as their latest answer, for any dish. */
+export const badShops = (history: Visit[]) => shopsRated(history, "bad", shopKey);
+
+/**
+ * Ids of shops they liked. An id includes the dish, so good pan mee says nothing about the
+ * same shop's satay. A later bad meal there, of anything, ends it.
+ */
+export function goodShops(history: Visit[]): Set<string> {
+  const bad = new Set(badShops(history));
+  return new Set(shopsRated(history, "good", (id) => id).filter((id) => !bad.has(shopKey(id))));
 }
 
 /** Small nudges from past answers: strongest for the dish itself, lighter for its cuisine. */

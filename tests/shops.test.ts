@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DISHES, customDish, getDish } from "@/lib/dishes";
-import { distanceKm, nearestStation, STATION_WALK_M } from "@/lib/geo";
+import { distanceKm, KL, KLANG_VALLEY_KM, nearestStation, STATIONS, STATION_WALK_M } from "@/lib/geo";
 import { ANY_BUDGET } from "@/lib/matchDishes";
 import { fairRating, passes, rankRestaurants, type ShopFilter } from "@/lib/rankRestaurants";
 import { clock } from "@/lib/format";
@@ -44,6 +44,22 @@ describe("distance and stations", () => {
   it("measures roughly right", () => {
     expect(distanceKm({ lat: 3.1342, lng: 101.6864 }, { lat: 3.159, lng: 101.7133 })).toBeCloseTo(4.06, 1);
     expect(nearestStation({ lat: 3.128, lng: 101.6795 }).name).toBe("Bangsar");
+  });
+});
+
+describe("areas", () => {
+  it("are listed once, inside Klang Valley, and near the station they share a name with", () => {
+    expect(new Set(areas.map((a) => a.name)).size).toBe(areas.length);
+    expect(new Set(areas.map((a) => `${a.lat} ${a.lng}`)).size).toBe(areas.length);
+    let shared = 0;
+    for (const a of areas) {
+      expect(distanceKm(a, KL), a.name).toBeLessThan(KLANG_VALLEY_KM);
+      const station = STATIONS.find((s) => a.name.split(/ \(|\)/).includes(s.name));
+      if (!station) continue;
+      shared++;
+      expect(distanceKm(a, station), `${a.name} and ${station.name} station`).toBeLessThan(3);
+    }
+    expect(shared).toBeGreaterThan(10);
   });
 });
 

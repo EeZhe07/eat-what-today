@@ -10,11 +10,13 @@ import { SampleTag, ShopFacts } from "@/components/ShopFacts";
 import { Trouble } from "@/components/Trouble";
 import { getDish } from "@/lib/dishes";
 import { dishName, travelText } from "@/lib/format";
+import { findMe, isOld } from "@/lib/locate";
 import { ANY_BUDGET } from "@/lib/matchDishes";
 import { places, problemOf, type Problem } from "@/lib/places";
 import { nearestShop, passes, rankRestaurants, RESULT_SIZE, topShops, type ShopFilter } from "@/lib/rankRestaurants";
 import { shopKey } from "@/lib/shopId";
 import { update, useReady, useStore, useT } from "@/lib/store";
+import { goodShops } from "@/lib/taste";
 import { klNow } from "@/lib/time";
 import { reach } from "@/lib/travel";
 import type { Restaurant, Travel } from "@/lib/types";
@@ -25,7 +27,7 @@ export default function ResultsPage() {
   const router = useRouter();
   const ready = useReady();
   const t = useT();
-  const { order, place, travel, diet, lang } = useStore();
+  const { order, place, travel, diet, history, lang } = useStore();
   const [found, setFound] = useState<{ search: string; shops: Restaurant[]; failed: string[]; problem?: Problem } | null>(null);
   const [tries, setTries] = useState(0);
   const [now] = useState(() => klNow());
@@ -45,6 +47,15 @@ export default function ResultsPage() {
       return;
     }
     let current = true;
+    if (isOld(place)) {
+      // Once we know where they are now, the place changes and this runs again.
+      findMe().then((wrong) => {
+        if (!current || !wrong) return;
+        update(() => ({ whereNext: "/results" }));
+        router.replace(`/where#${wrong}`);
+      });
+      return () => { current = false; };
+    }
     const dishes = ids.split("|").flatMap((id) => getDish(id) ?? []);
     Promise.allSettled(dishes.map((d) => places.search(d, place, { maxKm, openOnly: !closedToo }))).then((r) => {
       if (!current) return;
@@ -70,7 +81,7 @@ export default function ResultsPage() {
         </main>
       </>
     );
-  if (!place || !travel || found?.search !== search) return (<><Header /><p role="status" className="px-5 text-lg">{t.results.loading}</p></>);
+  if (!place || !travel || found?.search !== search) return (<><Header /><p role="status" className="px-5 text-lg">{isOld(place) ? t.where.gpsBusy : t.results.loading}</p></>);
 
   const { shops, failed, problem } = found;
   const retry = () => setTries(tries + 1);
@@ -86,19 +97,22 @@ export default function ResultsPage() {
       </>
     );
 
+  const liked = goodShops(history);
   const filter: ShopFilter = {
     ...reach(travel),
     openOnly: !closedToo,
     halalOnly: diet.halal && !unknownToo,
     budget: order.budget ?? ANY_BUDGET,
     now,
+    liked,
   };
   const ranked = rankRestaurants(shops, filter);
   const top = topShops(ranked);
   // One shop can come up for two of the ticked dishes. It's listed once, with both.
   const serves = (s: Restaurant) => {
     const here = shops.filter((x) => shopKey(x.id) === shopKey(s.id));
-    const names = (named: boolean) => here.filter((x) => x.named === named).flatMap((x) => { const d = getDish(x.dishId); return d ? dishName(d, lang) : []; }).join(t.comma);
+    // If they liked the dish there, the shop sells it, whatever its name says.
+    const names = (sure: boolean) => here.filter((x) => (x.named || liked.has(x.id)) === sure).flatMap((x) => { const d = getDish(x.dishId); return d ? dishName(d, lang) : []; }).join(t.comma);
     const [sure, maybe] = [names(true), names(false)];
     return [sure && t.shop.serves(sure), maybe && t.shop.mayServe(maybe)].filter(Boolean).join(t.comma);
   };
@@ -123,7 +137,7 @@ export default function ResultsPage() {
         </p>
 
         <ol className="mt-3">
-          {top.map((s, i) => <ShopCard key={s.id} shop={s} serves={serves(s)} now={now} best={i === 0} />)}
+          {top.map((s, i) => <ShopCard key={s.id} shop={s} serves={serves(s)} liked={liked.has(s.id)} now={now} best={i === 0} />)}
         </ol>
 
         {far.map(({ dish, shop }) => (
@@ -131,7 +145,7 @@ export default function ResultsPage() {
             <p className="font-semibold leading-snug">
               {t.results.far[travel.way](dishName(dish, lang))} {shop && t.results.nearest(t.shop.distance(shop.distanceKm))}
             </p>
-            {shop && <ul><ShopCard shop={shop} serves={serves(shop)} now={now} /></ul>}
+            {shop && <ul><ShopCard shop={shop} serves={serves(shop)} liked={liked.has(shop.id)} now={now} /></ul>}
           </section>
         ))}
 
@@ -161,7 +175,7 @@ export default function ResultsPage() {
   );
 }
 
-function ShopCard({ shop, serves, now, best = false }: { shop: Restaurant; serves: string; now: { day: number; minute: number }; best?: boolean }) {
+function ShopCard({ shop, serves, liked, now, best = false }: { shop: Restaurant; serves: string; liked: boolean; now: { day: number; minute: number }; best?: boolean }) {
   const t = useT();
   const dish = getDish(shop.dishId);
   if (!dish) return null;
@@ -173,6 +187,7 @@ function ShopCard({ shop, serves, now, best = false }: { shop: Restaurant; serve
           <div className="min-w-0 flex-1">
             <h2 className={best ? "text-2xl leading-tight" : "text-xl leading-tight"}>{shop.name}{shop.sample && <SampleTag />}</h2>
             <p className="mb-1.5 mt-0.5 font-semibold text-jade">{serves}</p>
+            {liked && <p className="mb-1.5 font-semibold leading-snug">{t.ate.here}</p>}
             <ShopFacts shop={shop} now={now} />
           </div>
           <Plate dish={dish} size={best ? 72 : 52} />

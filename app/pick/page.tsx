@@ -13,9 +13,10 @@ import { Trouble } from "@/components/Trouble";
 import { getDish } from "@/lib/dishes";
 import { dishLine, dishName, dishOtherName, distanceText, hoursText, likedText, priceText, travelText } from "@/lib/format";
 import { justPick } from "@/lib/justPick";
+import { findMe, isOld } from "@/lib/locate";
 import { places, type Problem } from "@/lib/places";
 import { EMPTY_ORDER, getState, recentDishes, update, useReady, useStore, useT, type Pick } from "@/lib/store";
-import { badShops, tasteScore } from "@/lib/taste";
+import { badShops, goodShops, tasteScore } from "@/lib/taste";
 import { klNow } from "@/lib/time";
 import { reach } from "@/lib/travel";
 import type { Dish, Restaurant } from "@/lib/types";
@@ -28,12 +29,28 @@ export default function PickPage() {
   const t = useT();
   const { pick, place, travel, history, lang } = useStore();
   const [shop, setShop] = useState<Restaurant | null>(null);
-  const [mode, setMode] = useState<"busy" | "shown" | "tired" | "none" | "trouble">("busy");
+  const [mode, setMode] = useState<"finding" | "busy" | "shown" | "tired" | "none" | "trouble">("busy");
   const [trouble, setTrouble] = useState<{ dish: Dish; problem: Problem } | null>(null);
   const [now] = useState(() => klNow());
   const started = useRef(false);
+  const here = useRef(false);
+
+  useEffect(() => {
+    here.current = true;
+    return () => { here.current = false; };
+  }, []);
 
   const run = useCallback(async (from: Partial<Pick>, keepDish?: string) => {
+    if (isOld(getState().place)) {
+      setMode("finding");
+      const wrong = await findMe();
+      if (!here.current) return;
+      // Better to ask than to send them somewhere near yesterday's lunch.
+      if (wrong) {
+        update(() => ({ whereNext: "/pick" }));
+        return router.replace(`/where#${wrong}`);
+      }
+    }
     const s = getState();
     if (!s.place || !s.travel) return;
     setMode("busy");
@@ -41,7 +58,7 @@ export default function PickPage() {
     const noShops = from.noShops ?? [];
     const found = await justPick({
       near: s.place, ...reach(s.travel), budget: s.lastBudget, diet: s.diet,
-      recent: recentDishes(s), taste: tasteScore(s.history), noDishes, noShops: [...noShops, ...badShops(s.history)], keepDish, now: klNow(),
+      recent: recentDishes(s), taste: tasteScore(s.history), liked: goodShops(s.history), noDishes, noShops: [...noShops, ...badShops(s.history)], keepDish, now: klNow(),
     });
     if (!found) {
       update(() => ({ pick: null }));
@@ -56,7 +73,7 @@ export default function PickPage() {
     }));
     setShop(found.shop);
     setMode("shown");
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     if (!ready || started.current) return;
@@ -154,10 +171,12 @@ export default function PickPage() {
       </>
     );
 
-  if (mode === "busy" || !dish || !shop || !place || !travel) return (<><Header /><p role="status" className="px-5 text-lg">{t.pick.loading}</p></>);
+  if (mode === "finding" || mode === "busy" || !dish || !shop || !place || !travel)
+    return (<><Header /><p role="status" className="px-5 text-lg">{mode === "finding" ? t.where.gpsBusy : t.pick.loading}</p></>);
 
   const other = dishOtherName(dish, lang);
-  const why = likedText(history, dish, t, lang);
+  const liked = goodShops(history).has(shop.id);
+  const why = liked ? t.ate.here : likedText(history, dish, t, lang);
   return (
     <>
       <Header />
@@ -186,7 +205,7 @@ export default function PickPage() {
         </div>
         {why && <p className="text-lg font-semibold leading-snug">{why}</p>}
         <p className="text-lg leading-snug">{dishLine(dish, t, lang)}</p>
-        {!shop.named && <p className="mt-2 font-semibold leading-snug">{t.shop.unsure(dishName(dish, lang))}</p>}
+        {!shop.named && !liked && <p className="mt-2 font-semibold leading-snug">{t.shop.unsure(dishName(dish, lang))}</p>}
         <p className="mt-1">
           <Link href={`/place/${encodeURIComponent(shop.id)}`} className="link">{t.pick.details}</Link>
           {shop.sample && <SampleTag />}

@@ -2,7 +2,7 @@ import type { Allergy, Avoid, BudgetId, Cuisine, Flavour, Way } from "../types";
 
 /** Every word the app shows, in English. zh.ts must have the same entries. */
 export const en = {
-  name: "Eat what today?",
+  name: "Makan Lah",
   /** What the language button says: the other language, in its own words. */
   switchTo: "中文",
   language: "Language",
@@ -31,7 +31,21 @@ export const en = {
     skipped: "Didn't go",
     thanks: "Got it. Next time will be closer.",
     again: "You liked this last time.",
+    here: "You liked it here.",
     because: (dish: string) => `Because you liked ${dish.toLowerCase()}.`,
+  },
+  icon: {
+    title: "Keep this on your home screen",
+    sub: "Open it like an app, no need to find the link.",
+    add: "Add it",
+    how: "Show me how",
+    later: "Not now",
+    done: "OK",
+    steps: {
+      iphone: ["Tap Share. Can't see it? Tap ••• first.", "Scroll down and tap \"Add to Home Screen\"."],
+      android: ["Open your browser's menu (⋮ or ☰).", "Tap \"Add to Home screen\"."],
+    },
+    empty: "On iPhone, the icon starts empty. Set your allergies and other food settings again there.",
   },
   cuisine: {
     title: "What kind of food?",
@@ -125,7 +139,7 @@ export const en = {
     gpsLabel: "My location",
     gpsFail: "Couldn't get your location. Pick an area below instead.",
     gpsFar: "You're outside Klang Valley. Pick an area below instead.",
-    gpsNote: "We keep your location on this phone. Only a rough spot, to about 100 m, is sent to find shops.",
+    gpsNote: "We keep your location on this phone. Only a rough spot, to about 100 m, is sent to find shops. We check it again when you use the app later.",
     search: "Or type an area",
     searchHint: "e.g. SS15, Cheras",
     noArea: (x: string) => `We don't know "${x}" yet. Try a bigger area nearby.`,
@@ -277,7 +291,7 @@ export const en = {
     place: "Location and travel",
     forgetPlace: "Forget my location",
     history: "What you ate",
-    historySub: "We rest a dish for a week, or a month if you didn't like it.",
+    historySub: "We rest a dish for a week, or a month if you didn't like it. Shops you liked come first next time.",
     historyNone: "Nothing yet.",
     forget: "Forget these",
     sources: "Where this comes from",
@@ -297,11 +311,14 @@ export const en = {
       "We don't keep these searches. Like any website, the company that hosts the app can see your internet address (IP) when you visit.",
     ],
     location: "Your location",
-    locationText: ["We only ask for it when you tap \"Use my location\". You can type an area instead, and make the app forget it any time in Settings."],
+    locationText: [
+      "We only ask for it after you tap \"Use my location\". From then on, the app checks where you are again when you look for food, open a shop or change your place, so the shops are near you now.",
+      "To stop this, type an area instead, or tap \"Forget my location\" in Settings.",
+    ],
     google: "Google Maps",
     googleText: [
       "This app includes Google Maps features and content. Using them is subject to the current Google Maps/Google Earth Additional Terms of Service and the Google Privacy Policy.",
-      "Google finds the shops. We then sort them by rating, distance, opening hours, price, and whether the shop's name mentions the dish. Nobody can pay to be higher.",
+      "Google finds the shops. We then sort them by rating, distance, opening hours, price, and whether the shop's name mentions the dish. Shops you liked before come first. Nobody can pay to be higher.",
     ],
     mapsTerms: "Google Maps terms",
     googlePrivacy: "Google Privacy Policy",
@@ -315,7 +332,7 @@ export const en = {
     photosText: ["The photos show how a dish usually looks, not what a shop will serve you. We cropped and resized them. Thank you to the people who took them:"],
     questions: "Questions",
     questionsText: ["Ask the person who shared this app with you."],
-    updated: "Updated 23 December 2026",
+    updated: "Updated 24 December 2026",
   },
 };
 
