@@ -97,6 +97,11 @@ describe("reading the rest of a Google shop", () => {
     expect(says("kimbap", "Test", ["korean_restaurant"])).toBe(false);
     expect(says("pho", "Test", ["vietnamese_restaurant"])).toBe(true);
     expect(says("salad-bowl", "Test Poke Bowl")).toBe(false);
+    expect(says("prawn-mee", "Test Curry&Prawn Noodle Stall")).toBe(true);
+    expect(says("fish-and-chips", "Test Fish&Chips")).toBe(true);
+    expect(says("nasi-briyani", "Test Nasi Beriyani")).toBe(true);
+    expect(says("duck-rice", "Test Roasted Duck")).toBe(true);
+    expect(says("yong-tau-foo", "Test Hakka Yong Taufu")).toBe(true);
     expect(saysDish(customDish("Cendol"), "Cendol Bakar", [])).toBe(true);
     for (const d of DISHES) expect(d.signs.length, d.id).toBeGreaterThan(0);
   });
@@ -132,6 +137,29 @@ describe("one shop, several dishes", () => {
     const q = { near: kajang, maxKm: 5, nearStation: false, budget: ANY_BUDGET, diet: { noPork: false, vegetarian: false, halal: false, allergies: [] }, recent: [], noDishes: [], now: { day: 3, minute: 750 }, source };
     expect(await justPick({ ...q, noShops: [] })).toMatchObject({ shop: { id: b } });
     expect(await justPick({ ...q, noShops: [a] })).toBeNull();
+  });
+});
+
+describe("no pork", () => {
+  const server = vi.fn<() => Promise<Response>>();
+  beforeEach(() => { vi.stubGlobal("fetch", server); server.mockReset(); });
+  afterEach(() => vi.unstubAllGlobals());
+  const f = { maxKm: 5, nearStation: false, openOnly: false, halalOnly: false, budget: ANY_BUDGET, now: { day: 3, minute: 720 } };
+  const found = async (dish: string, types: string[]) => {
+    server.mockResolvedValue(Response.json({ shops: [toShop(place({ types }), dish)] }));
+    // A new place each time, so no answer is reused.
+    const shops = await googlePlaces.search(getDish(dish)!, { lat: 2.994 + server.mock.calls.length / 1000 + types.length / 100, lng: 101.788 }, { maxKm: 5, openOnly: false });
+    return [rankRestaurants(shops, { ...f, noPork: true }).length, rankRestaurants(shops, f).length];
+  };
+
+  it("hides Chinese restaurants for dishes that aren't Chinese, unless they're tagged halal", async () => {
+    expect(await found("nasi-campur", ["chinese_restaurant", "restaurant"])).toEqual([0, 1]);
+    expect(await found("mee-rebus", ["chinese_noodle_restaurant", "restaurant"])).toEqual([0, 1]);
+    expect(await found("nasi-goreng", ["chinese_restaurant", "halal_restaurant", "restaurant"])).toEqual([1, 1]);
+    expect(await found("ayam-penyet", ["malaysian_restaurant", "restaurant"])).toEqual([1, 1]);
+  });
+  it("keeps them for vegetarian mixed rice", async () => {
+    expect(await found("veg-mixed-rice", ["chinese_restaurant", "vegetarian_restaurant"])).toEqual([1, 1]);
   });
 });
 

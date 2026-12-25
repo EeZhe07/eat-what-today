@@ -63,6 +63,8 @@ function locate({ kinds, ...shop }: Shop, near: LatLng | null): Restaurant {
   return {
     ...shop,
     named: !!dish && saysDish(dish, shop.name, kinds),
+    // Chinese dishes that still show with "No pork" on are vegetarian, so those shops are fine.
+    likelyPork: dish?.cuisine !== "chinese" && !shop.halalTagged && kinds.some((k) => /^(chinese|cantonese)_/.test(k)),
     distanceKm: near ? distanceKm(near, shop.location) : Infinity,
     station: station.metres <= STATION_WALK_M ? station : null,
   };

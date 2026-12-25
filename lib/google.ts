@@ -36,7 +36,7 @@ export interface GooglePlace {
 }
 
 /** A shop before we know where the person is. */
-export type Shop = Omit<Restaurant, "distanceKm" | "station" | "named"> & { kinds: string[] };
+export type Shop = Omit<Restaurant, "distanceKm" | "station" | "named" | "likelyPork"> & { kinds: string[] };
 
 export function searchBody(dish: Dish, near: LatLng, maxKm: number, openNow: boolean) {
   return {
