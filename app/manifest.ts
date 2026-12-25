@@ -4,7 +4,6 @@ import { STRINGS } from "@/lib/strings";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: STRINGS.en.name,
-    short_name: "Eat what",
     start_url: "/",
     display: "standalone",
     background_color: "#e3eae6",

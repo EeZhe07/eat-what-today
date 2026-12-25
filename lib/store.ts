@@ -81,6 +81,7 @@ const DEFAULT: State = {
   savedShops: [],
 };
 
+// Keeps the old app name on purpose. A new key would lose what people have saved.
 const KEY = "eat-what-today:1";
 let state = DEFAULT;
 let loaded = false;

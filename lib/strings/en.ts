@@ -2,7 +2,7 @@ import type { Allergy, Avoid, BudgetId, Cuisine, Flavour, Way } from "../types";
 
 /** Every word the app shows, in English. zh.ts must have the same entries. */
 export const en = {
-  name: "Eat what today?",
+  name: "Makan Lah",
   /** What the language button says: the other language, in its own words. */
   switchTo: "中文",
   language: "Language",

@@ -2,7 +2,7 @@ import type { Strings } from "./en";
 
 /** Every word the app shows, in Malaysian Chinese. Same entries as en.ts. */
 export const zh: Strings = {
-  name: "今天吃什么？",
+  name: "吃啦",
   switchTo: "English",
   language: "语言",
   prototype: "试用版，店家都是虚构的。",
