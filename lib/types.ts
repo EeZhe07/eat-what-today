@@ -20,6 +20,8 @@ export interface Dish {
   meals: Meal[];
   /** Ingredients this dish usually has. Not a guarantee either way. */
   contains: Ingredient[];
+  /** No pork in the dish itself, but most places that sell it also sell pork. "No pork" hides it too. */
+  soldWithPork?: boolean;
   vegetarian: boolean;
   line: string;
   lineZh: string;

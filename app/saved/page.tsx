@@ -8,7 +8,7 @@ import { Header } from "@/components/Header";
 import { DishPicture } from "@/components/DishPicture";
 import { SampleTag } from "@/components/ShopFacts";
 import { getDish } from "@/lib/dishes";
-import { dishName, hoursText, problemText } from "@/lib/format";
+import { blockedText, dishName, hoursText } from "@/lib/format";
 import { ANY_BUDGET, dietProblem } from "@/lib/matchDishes";
 import { shopUrl } from "@/lib/mapsLinks";
 import { places, problemOf, type Problem } from "@/lib/places";
@@ -69,7 +69,7 @@ export default function SavedPage() {
                 <DishPicture dish={d} size={60} />
                 <div className="min-w-0 flex-1">
                   <p className="text-lg font-bold leading-tight">{name}</p>
-                  {problem ? <p className="text-[0.9375rem] leading-snug">{t.dishes.blocked(name, problemText(problem, t))}</p> : <button className="link" onClick={() => find(d.id)}>{t.saved.find}</button>}
+                  {problem ? <p className="text-[0.9375rem] leading-snug">{blockedText(d, problem, t, lang)}</p> : <button className="link" onClick={() => find(d.id)}>{t.saved.find}</button>}
                 </div>
                 <button className="link px-1" aria-label={`${t.saved.remove} ${name}`} onClick={() => update((s) => ({ savedDishes: toggle(s.savedDishes, d.id) }))}>{t.saved.remove}</button>
               </li>

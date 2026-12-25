@@ -46,6 +46,19 @@ describe("exclusions always win", () => {
     expect(dietProblem(getDish("omakase")!, { ...free, noPork: true })).toBeNull();
     expect(dietProblem(getDish("omakase")!, { ...free, halal: true })).toBe("alcohol");
   });
+  it("knows the allergies added after the sister's check", () => {
+    const added: Record<string, Allergy[]> = {
+      "bak-kut-teh": ["seafood"], "veg-mixed-rice": ["egg", "dairy"], "dai-chow": ["peanut"], satay: ["soy", "gluten"],
+      "soto-ayam": ["egg", "soy", "gluten"], "ikan-bakar": ["soy", "gluten"], "roti-canai": ["egg"], "nasi-kandar": ["egg", "soy", "gluten"],
+      steak: ["soy", "gluten"], "korean-bbq": ["seafood"], bibimbap: ["seafood"], "tom-yum": ["dairy"], "pad-thai": ["gluten"],
+    };
+    for (const [id, list] of Object.entries(added))
+      for (const a of list) expect(dietProblem(getDish(id)!, { ...free, allergies: [a] }), `${id} ${a}`).toBe(a);
+  });
+  it("hides chicken rice from people who don't eat pork, because most stalls sell both", () => {
+    expect(dietProblem(getDish("chicken-rice")!, { ...free, noPork: true })).toBe("pork");
+    expect(dietProblem(getDish("chicken-rice")!, free)).toBeNull();
+  });
   it("beats a craving", () => {
     const out = matchDishes({ ...base, want: ["spicy"], avoid: ["spicy"] });
     expect(out.every((m) => !m.dish.flavours.includes("spicy"))).toBe(true);
