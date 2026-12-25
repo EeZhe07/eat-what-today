@@ -33,6 +33,7 @@ const RICE: Record<string, RiceLook> = {
   "nasi-campur": { side: CHILLI, top: "#c98a3c" },
   "nasi-goreng": { rice: "#e0a765", side: LEAF },
   "ayam-penyet": { side: CHILLI, top: "#d29136" },
+  "ayam-gepuk": { side: "#d9683a", top: "#c07f2c" },
   "nasi-briyani": { rice: "#f3c65e", side: LEAF, top: BROWN },
   gyudon: { side: "#c9a27a", top: BROWN },
 };
