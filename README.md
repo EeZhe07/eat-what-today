@@ -38,6 +38,6 @@ To check how good Google's shop data is, run `npm run data-check -- --one` (1 se
 | `lib/rankRestaurants.ts` | Filtering and ordering shops |
 | `docs/decisions.md` | What we agreed and why |
 
-Ingredient, pork and allergy information is general knowledge and has **not** been checked yet. Check all 45 dishes before anyone relies on it.
+Ingredient, pork and allergy information is general knowledge. A family member looked through all 45 dishes on 25 December 2026, but nobody has checked it with the shops, and recipes differ from shop to shop.
 
 Stations come from data.gov.my (Prasarana GTFS, CC BY 4.0). Area positions are approximate and typed by hand.

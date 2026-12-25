@@ -87,6 +87,7 @@ describe("reading the rest of a Google shop", () => {
     expect(says("dai-chow", "Test 大炒 Restoran")).toBe(true);
     expect(says("dai-chow", "Test 海南鸡饭店", ["chinese_restaurant"])).toBe(false);
     expect(says("satay", "Red Card Cafe @ Medan Sate Kajang")).toBe(false);
+    expect(says("salad-bowl", "Test Poke Bowl")).toBe(false);
     expect(saysDish(customDish("Cendol"), "Cendol Bakar", [])).toBe(true);
     for (const d of DISHES) expect(d.signs.length, d.id).toBeGreaterThan(0);
   });
