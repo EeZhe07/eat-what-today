@@ -20,5 +20,22 @@
   {"name": "Klang", "lat": 3.044, "lng": 101.445, "zh": "巴生"},
   {"name": "Cyberjaya", "lat": 2.921, "lng": 101.653, "zh": "赛城"},
   {"name": "Putrajaya", "lat": 2.9264, "lng": 101.6964, "zh": "布城"},
-  {"name": "Sepang (Salak Tinggi)", "lat": 2.812, "lng": 101.737, "zh": "雪邦"}
+  {"name": "Sepang (Salak Tinggi)", "lat": 2.812, "lng": 101.737, "zh": "雪邦"},
+  {"name": "Bandar Baru Bangi", "lat": 2.963, "lng": 101.753, "zh": "万宜新镇"},
+  {"name": "Semenyih", "lat": 2.949, "lng": 101.845, "zh": "士毛月"},
+  {"name": "Balakong", "lat": 3.029, "lng": 101.747, "zh": "无拉港"},
+  {"name": "Seri Kembangan (Serdang)", "lat": 3.028, "lng": 101.706, "zh": "史里肯邦安（沙登）"},
+  {"name": "Ampang", "lat": 3.149, "lng": 101.761, "zh": "安邦"},
+  {"name": "Wangsa Maju", "lat": 3.204, "lng": 101.734, "zh": "旺沙玛珠"},
+  {"name": "Sentul", "lat": 3.181, "lng": 101.691, "zh": "冼都"},
+  {"name": "Bukit Jalil", "lat": 3.052, "lng": 101.671, "zh": "武吉加里尔"},
+  {"name": "Old Klang Road", "lat": 3.085, "lng": 101.672, "zh": "旧巴生路"},
+  {"name": "TTDI (Taman Tun Dr Ismail)", "lat": 3.138, "lng": 101.63, "zh": ""},
+  {"name": "Kota Damansara", "lat": 3.152, "lng": 101.592, "zh": "哥打白沙罗"},
+  {"name": "Ara Damansara", "lat": 3.111, "lng": 101.582, "zh": "阿拉白沙罗"},
+  {"name": "USJ (Taipan)", "lat": 3.048, "lng": 101.585, "zh": ""},
+  {"name": "Setia Alam", "lat": 3.108, "lng": 101.46, "zh": "实达阿南"},
+  {"name": "Sungai Buloh", "lat": 3.206, "lng": 101.58, "zh": "双溪毛糯"},
+  {"name": "Selayang", "lat": 3.252, "lng": 101.656, "zh": "士拉央"},
+  {"name": "Rawang", "lat": 3.32, "lng": 101.575, "zh": "万挠"}
 ]
