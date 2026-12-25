@@ -2,6 +2,7 @@
 
 ## Product
 
+- **Name:** Makan Lah, 吃啦 in Chinese (chosen 25 December 2026; it was "Eat what today? 今天吃什么？", which stays as the question on the home screen). A small Singapore web app for groups is also called MakanLah, so check again before sharing beyond family and friends. The link, the project folder and the key for saved data keep the old name.
 - **Promise:** tap once, get one lunch you can get to, never something you can't or don't want to eat.
 - **For:** one person, weekday lunch out, Klang Valley. Delivery is a small extra.
 - **Focus:** choosing the food. The shop part only has to be good enough.

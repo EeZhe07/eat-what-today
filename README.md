@@ -1,4 +1,4 @@
-# Eat what today? 今天吃什么？
+# Makan Lah 吃啦
 
 For people who can't decide what to eat. Tap once and get one lunch you can get to, or answer a few quick questions and choose from a short list. English and 中文.
 
