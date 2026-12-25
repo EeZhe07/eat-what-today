@@ -92,6 +92,8 @@ export interface Restaurant {
   /** Other companies Google says to credit. Rare. */
   credits: { name: string; url: string | null }[];
   halalTagged: boolean;
+  /** A Chinese restaurant that came up for a dish that isn't Chinese. "No pork" hides it. */
+  likelyPork?: boolean;
   /** True when the shop's own name or type says it sells the dish. */
   named: boolean;
   /** Place in the search results, 0 first. Lower means a closer match to the dish. */

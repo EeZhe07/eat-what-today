@@ -102,6 +102,7 @@ export default function ResultsPage() {
     ...reach(travel),
     openOnly: !closedToo,
     halalOnly: diet.halal && !unknownToo,
+    noPork: diet.noPork || diet.halal,
     budget: order.budget ?? ANY_BUDGET,
     now,
     liked,

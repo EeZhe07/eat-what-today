@@ -17,6 +17,8 @@ export interface ShopFilter {
   openOnly: boolean;
   /** Hide shops without a halal tag. */
   halalOnly: boolean;
+  /** Hide shops that likely sell pork. */
+  noPork?: boolean;
   budget: Budget;
   now: { day: number; minute: number };
   /** Shops they've eaten at and liked, from goodShops(). These come first. */
@@ -35,6 +37,7 @@ export function passes(r: Restaurant, f: ShopFilter): boolean {
   if (f.nearStation && !(r.station && r.station.metres <= STATION_WALK_M)) return false;
   if (f.openOnly && !openStatus(r.hours, f.now).open) return false;
   if (f.halalOnly && !r.halalTagged) return false;
+  if (f.noPork && r.likelyPork) return false;
   return true;
 }
 

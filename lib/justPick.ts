@@ -67,6 +67,7 @@ export async function justPick(q: JustPickInput): Promise<Picked | null> {
       nearStation: q.nearStation,
       openOnly: true,
       halalOnly: q.diet.halal,
+      noPork: q.diet.noPork || q.diet.halal,
       budget: q.budget,
       now: q.now,
       liked: q.liked,

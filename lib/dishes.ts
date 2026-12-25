@@ -36,7 +36,7 @@ export const searchWords = (dish: Dish) => dish.search ?? dish.en;
 /** Does the shop's name, or what Google calls it ("ramen_restaurant"), mention the dish? */
 export function saysDish(dish: Dish, name: string, kinds: string[]): boolean {
   // After an "@" comes where it is, not what it sells: "Red Card Cafe @ Medan Sate".
-  const text = ` ${name.split("@")[0]} ${kinds.join(" ").replaceAll("_", " ")} `.toLowerCase().replace(/[^\p{L}\p{N}&]+/gu, " ");
+  const text = ` ${name.split("@")[0].replaceAll("&", " & ")} ${kinds.join(" ").replaceAll("_", " ")} `.toLowerCase().replace(/[^\p{L}\p{N}&]+/gu, " ");
   // Whole words, except in Chinese, which has no spaces.
   return dish.signs.some((s) => text.includes(/^[\x00-\x7f]+$/.test(s) ? ` ${s} ` : s));
 }
