@@ -38,6 +38,6 @@ To check how good Google's shop data is, run `npm run data-check -- --one` (1 se
 | `lib/rankRestaurants.ts` | Filtering and ordering shops |
 | `docs/decisions.md` | What we agreed and why |
 
-Ingredient, pork and allergy information is general knowledge. The 25 dishes added on 25 December 2026 have **not** been checked. The first 45 have been looked through, but the changes from that check are **not** in the app yet. Finish both before anyone relies on it.
+Ingredient, pork and allergy information is general knowledge. A family member looked through the first 45 dishes on 25 December 2026. The 25 dishes added that day have **not** been checked, so finish those before anyone relies on them. Nobody has checked any of it with the shops, and recipes differ from shop to shop.
 
 Stations come from data.gov.my (Prasarana GTFS, CC BY 4.0). Area positions are approximate and typed by hand.

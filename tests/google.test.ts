@@ -94,6 +94,7 @@ describe("reading the rest of a Google shop", () => {
     expect(says("fish-head-noodles", "Test Curry Fish Head")).toBe(false);
     expect(says("kimbap", "Test", ["korean_restaurant"])).toBe(false);
     expect(says("pho", "Test", ["vietnamese_restaurant"])).toBe(true);
+    expect(says("salad-bowl", "Test Poke Bowl")).toBe(false);
     expect(saysDish(customDish("Cendol"), "Cendol Bakar", [])).toBe(true);
     for (const d of DISHES) expect(d.signs.length, d.id).toBeGreaterThan(0);
   });
