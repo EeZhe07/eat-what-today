@@ -27,6 +27,14 @@ const RICE: Record<string, RiceLook> = {
   bibimbap: { side: CHILLI },
   "green-curry": { side: "#8fb95c", top: "#e8d9b4" },
   "basil-chicken-rice": { side: LEAF },
+  "mixed-rice": { side: LEAF, top: "#a85a2a" },
+  "char-siu-rice": { side: LEAF, top: "#b23a22" },
+  "duck-rice": { side: BROWN, top: "#9c4f24" },
+  "nasi-campur": { side: CHILLI, top: "#c98a3c" },
+  "nasi-goreng": { rice: "#e0a765", side: LEAF },
+  "ayam-penyet": { side: CHILLI, top: "#d29136" },
+  "nasi-briyani": { rice: "#f3c65e", side: LEAF, top: BROWN },
+  gyudon: { side: "#c9a27a", top: BROWN },
 };
 
 function Rice({ look }: { look: RiceLook }) {
@@ -65,7 +73,7 @@ function Food({ dish }: { dish: Dish }) {
     case "soup":
       return (
         <>
-          <circle cx="32" cy="32" r="17" fill={spicy ? "#cf4527" : "#a8672f"} />
+          <circle cx="32" cy="32" r="17" fill={dish.id === "porridge" ? "#fffdf4" : spicy ? "#cf4527" : "#a8672f"} />
           <circle cx="27" cy="29" r="5" fill="#f3dcae" />
           <circle cx="37" cy="36" r="5.5" fill="#f3dcae" />
           <circle cx="38" cy="25" r="2.4" fill={GOLD} opacity=".85" />

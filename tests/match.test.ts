@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DISHES, getDish } from "@/lib/dishes";
 import { ANY_BUDGET, BUDGETS, dietProblem, findByText, isAvoided, LIST_SIZE, matchDishes, pickOne, type DishQuery } from "@/lib/matchDishes";
 import { seeded } from "@/lib/random";
+import { STRINGS } from "@/lib/strings";
 import type { Allergy, Avoid, Diet } from "@/lib/types";
 
 const free: Diet = { noPork: false, vegetarian: false, halal: false, allergies: [] };
@@ -15,6 +16,13 @@ describe("dish list", () => {
       expect(d.zh && d.ms && d.line && d.meals.length, d.id).toBeTruthy();
       expect(d.flavours.length, d.id).toBeGreaterThan(0);
     }
+  });
+  it("has a dish behind every kind of food button", () => {
+    for (const c of Object.keys(STRINGS.en.cuisine.names).filter((x) => x !== "any")) expect(DISHES.some((d) => d.cuisine === c), c).toBe(true);
+  });
+  it("counts dishes that may have pork as pork", () => {
+    const unsure = ["mixed-rice", "curry-mee", "yong-tau-foo", "mala-xiang-guo", "kuey-teow-soup", "fish-head-noodles", "porridge", "sandwich", "kimbap", "boat-noodles"];
+    for (const id of unsure) expect(dietProblem(getDish(id)!, { ...free, noPork: true }), id).toBe("pork");
   });
   it("never calls a dish with meat or fish vegetarian", () => {
     for (const d of DISHES.filter((x) => x.vegetarian))
@@ -82,6 +90,7 @@ describe("typed text and just pick", () => {
     for (const name of ["煮炒", "dai chow", "Tai Chow"]) expect(findByText(name).map((d) => d.id)).toEqual(["dai-chow"]);
     expect(findByText("chicken").length).toBeGreaterThan(3);
     expect(findByText("cendol")).toEqual([]);
+    for (const [name, id] of [["杂饭", "mixed-rice"], ["nasi campur", "nasi-campur"], ["Pho", "pho"], ["gyudon", "gyudon"], ["beef noodles", "beef-noodles"]]) expect(findByText(name)[0].id, name).toBe(id);
   });
   it("just pick avoids recent dishes and stays in budget", () => {
     const recent = ["nasi-lemak", "roti-canai", "thosai"];
