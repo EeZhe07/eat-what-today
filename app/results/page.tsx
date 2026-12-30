@@ -189,17 +189,17 @@ function ShopCard({ shop, serves, liked, now, best = false }: { shop: Restaurant
   if (!dish) return null;
   return (
     <li>
-      <Link href={`/place/${encodeURIComponent(shop.id)}`} className={best ? "mb-2 block rounded-xl bg-white p-4 active:bg-mint" : "block border-b border-marble-deep py-4 active:bg-mint"}>
-        {best && <p className="mb-2 inline-block rounded bg-jade px-2 py-0.5 text-sm font-semibold text-white">{t.results.best}</p>}
-        <div className="flex gap-3">
-          <div className="min-w-0 flex-1">
+      <Link href={`/place/${encodeURIComponent(shop.id)}`} className={best ? "press mb-3 block rounded-2xl bg-white p-4" : "block border-b border-marble-deep py-4 active:bg-white"}>
+        <div className="mb-2.5 flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            {best && <p className="mb-1.5 inline-block rounded-md bg-chilli px-2 py-0.5 text-sm font-semibold text-white">{t.results.best}</p>}
             <h2 className={best ? "text-2xl leading-tight" : "text-xl leading-tight"}>{shop.name}{shop.sample && <SampleTag />}</h2>
-            <p className="mb-1.5 mt-0.5 font-semibold text-jade">{serves}</p>
-            {liked && <p className="mb-1.5 font-semibold leading-snug">{t.ate.here}</p>}
-            <ShopFacts shop={shop} now={now} />
+            <p className="mt-0.5 font-semibold text-jade">{serves}</p>
+            {liked && <p className="mt-0.5 font-semibold leading-snug">{t.ate.here}</p>}
           </div>
-          <DishPicture dish={dish} size={best ? 72 : 52} />
+          <DishPicture dish={dish} size={best ? 88 : 60} />
         </div>
+        <ShopFacts shop={shop} now={now} />
       </Link>
     </li>
   );

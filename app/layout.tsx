@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   appleWebApp: { title: STRINGS.en.name },
 };
 
-export const viewport: Viewport = { themeColor: "#e3eae6", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#e8efeb", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

@@ -136,7 +136,7 @@ function Food({ dish }: { dish: Dish }) {
 }
 
 /** An enamel plate seen from above. Decorative: the dish name is always next to it. */
-export function Plate({ dish, size = 60 }: { dish: Dish; size?: number }) {
+export function Plate({ dish, size = 60 }: { dish: Dish; size?: number | string }) {
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true" className="flex-none">
       <circle cx="32" cy="32" r="31" fill="#fff" />

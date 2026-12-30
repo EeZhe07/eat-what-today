@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { GoogleCredit } from "@/components/GoogleCredit";
 import { Header } from "@/components/Header";
 import { DishPicture } from "@/components/DishPicture";
+import { PeekingDish } from "@/components/PeekingDish";
 import { SampleTag } from "@/components/ShopFacts";
 import { getDish } from "@/lib/dishes";
 import { blockedText, dishName, hoursText } from "@/lib/format";
@@ -54,7 +55,8 @@ export default function SavedPage() {
         <h1>{t.saved.title}</h1>
         {!dishes.length && !savedShops.length && (
           <>
-            <h2 className="mt-5">{t.saved.empty}</h2>
+            <PeekingDish className="mx-auto mb-6 mt-10 block w-56" />
+            <h2>{t.saved.empty}</h2>
             <p className="mt-1 leading-snug text-ink-soft">{t.saved.emptySub}</p>
             <Link href="/choose/cuisine" className="btn btn-main mt-5" onClick={() => update(() => ({ order: EMPTY_ORDER }))}>{t.home.choose}</Link>
           </>
@@ -66,7 +68,7 @@ export default function SavedPage() {
             const name = dishName(d, lang);
             return (
               <li key={d.id} className="flex items-center gap-3 border-b border-marble-deep py-3">
-                <DishPicture dish={d} size={60} />
+                <DishPicture dish={d} size={68} />
                 <div className="min-w-0 flex-1">
                   <p className="text-lg font-bold leading-tight">{name}</p>
                   {problem ? <p className="text-[0.9375rem] leading-snug">{blockedText(d, problem, t, lang)}</p> : <button className="link" onClick={() => find(d.id)}>{t.saved.find}</button>}

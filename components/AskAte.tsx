@@ -25,12 +25,12 @@ export function AskAte() {
     setThanked(verdict !== "skipped");
   };
   return (
-    <section className="mt-3 rounded-xl bg-white p-4">
+    <section className="mt-3 rounded-2xl bg-white p-4">
       <h2>{t.ate.ask(dishName(dish, lang))}</h2>
-      <div className="mt-3 flex flex-wrap gap-2">
-        <button className="chip" onClick={() => reply("good")}>{t.ate.good}</button>
-        <button className="chip" onClick={() => reply("bad")}>{t.ate.bad}</button>
-        <button className="chip" onClick={() => reply("skipped")}>{t.ate.skipped}</button>
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        <button className="chip flex-auto whitespace-nowrap px-2.5" onClick={() => reply("good")}>{t.ate.good}</button>
+        <button className="chip flex-auto whitespace-nowrap px-2.5" onClick={() => reply("bad")}>{t.ate.bad}</button>
+        <button className="chip flex-auto whitespace-nowrap px-2.5" onClick={() => reply("skipped")}>{t.ate.skipped}</button>
       </div>
     </section>
   );
