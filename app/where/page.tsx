@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Header } from "@/components/Header";
-import areas from "@/data/areas.json";
 import { placeName } from "@/lib/format";
+import { AREAS as areas, STATE_ZH } from "@/lib/geo";
 import { findMe, isOld, type NoPlace } from "@/lib/locate";
 import { getState, update, useStore, useT, type State } from "@/lib/store";
 import { DRIVE_KM } from "@/lib/travel";
@@ -44,7 +44,10 @@ export default function WherePage() {
   }, [locate]);
 
   const q = text.trim().toLowerCase();
-  const matches = areas.filter((a) => a.name.toLowerCase().includes(q) || a.zh.includes(q));
+  // Area names first, then the rest of a state they typed.
+  const byName = q ? areas.filter((a) => a.name.toLowerCase().includes(q) || a.zh.includes(q)) : [];
+  const byState = q ? areas.filter((a) => !byName.includes(a) && (a.state.toLowerCase().includes(q) || !!STATE_ZH[a.state]?.includes(q))) : [];
+  const matches = [...byName, ...byState];
   const list = q ? matches : areas.slice(0, 6);
   const extra = place && !place.gps && !list.some((a) => a.name === place.label) ? areas.filter((a) => a.name === place.label) : [];
 

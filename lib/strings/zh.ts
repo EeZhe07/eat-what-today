@@ -120,7 +120,7 @@ export const zh: Strings = {
     gpsBusy: "正在找你的位置",
     gpsLabel: "我的位置",
     gpsFail: "找不到你的位置，请在下面选一个地区。",
-    gpsFar: "你不在巴生谷，请在下面选一个地区。",
+    gpsFar: "目前只有吉隆坡和雪兰莪，请在下面选一个地区。",
     gpsNote: "你的位置只存在这台手机里。找店的时候，只会送出大概的位置，误差约 100 米。以后用这个 app 的时候，会再看一次你在哪里。",
     search: "或者写地区",
     searchHint: "例如：加影、SS15",

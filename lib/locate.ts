@@ -1,7 +1,7 @@
-import { distanceKm, KL, KLANG_VALLEY_KM } from "./geo";
+import { covered, distanceKm } from "./geo";
 import { getState, update, type Place } from "./store";
 
-/** fail: the phone wouldn't say where it is. far: it's outside Klang Valley. */
+/** fail: the phone wouldn't say where it is. far: it's outside the areas we cover. */
 export type NoPlace = "fail" | "far";
 
 /** People move between meals, so a spot from the phone is only trusted for this long. */
@@ -30,7 +30,7 @@ function ask(): Promise<NoPlace | null> {
       ({ coords }) => {
         if (changed()) return done(null);
         const here = { lat: coords.latitude, lng: coords.longitude };
-        if (distanceKm(here, KL) > KLANG_VALLEY_KM) return done("far");
+        if (!covered(here)) return done("far");
         const spot = before?.gps && distanceKm(here, before) < SAME_KM ? before : here;
         update(() => ({ place: { lat: spot.lat, lng: spot.lng, label: "gps", gps: true, at: Date.now() } }));
         done(null);

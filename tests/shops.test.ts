@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DISHES, customDish, getDish } from "@/lib/dishes";
-import { distanceKm, KL, KLANG_VALLEY_KM, nearestStation, STATIONS, STATION_WALK_M } from "@/lib/geo";
+import { covered, distanceKm, nearestStation, STATIONS, STATION_WALK_M } from "@/lib/geo";
 import { ANY_BUDGET } from "@/lib/matchDishes";
 import { fairRating, passes, rankRestaurants, type ShopFilter } from "@/lib/rankRestaurants";
 import { clock } from "@/lib/format";
@@ -47,19 +47,43 @@ describe("distance and stations", () => {
   });
 });
 
+/** Rough boxes round each state, to catch a mistyped number. South, north, west, east. */
+const STATE_BOX: Record<string, [number, number, number, number]> = {
+  "Kuala Lumpur": [3.03, 3.25, 101.6, 101.77],
+  Putrajaya: [2.88, 2.99, 101.66, 101.73],
+  Selangor: [2.58, 3.87, 100.75, 101.98],
+};
+
 describe("areas", () => {
-  it("are listed once, inside Klang Valley, and near the station they share a name with", () => {
+  it("are listed once, inside their state, and near the station they share a name with", () => {
     expect(new Set(areas.map((a) => a.name)).size).toBe(areas.length);
     expect(new Set(areas.map((a) => `${a.lat} ${a.lng}`)).size).toBe(areas.length);
     let shared = 0;
     for (const a of areas) {
-      expect(distanceKm(a, KL), a.name).toBeLessThan(KLANG_VALLEY_KM);
+      const [south, north, west, east] = STATE_BOX[a.state] ?? [0, 0, 0, 0];
+      expect(a.lat, `${a.name}, ${a.state}`).toBeGreaterThanOrEqual(south);
+      expect(a.lat, `${a.name}, ${a.state}`).toBeLessThanOrEqual(north);
+      expect(a.lng, `${a.name}, ${a.state}`).toBeGreaterThanOrEqual(west);
+      expect(a.lng, `${a.name}, ${a.state}`).toBeLessThanOrEqual(east);
       const station = STATIONS.find((s) => a.name.split(/ \(|\)/).includes(s.name));
       if (!station) continue;
       shared++;
       expect(distanceKm(a, station), `${a.name} and ${station.name} station`).toBeLessThan(3);
     }
     expect(shared).toBeGreaterThan(10);
+  });
+  it("reach the far towns of each state we cover, and stop at the ones we don't", () => {
+    const inside = {
+      "Hulu Bernam": { lat: 3.7, lng: 101.52 },
+      "Ulu Yam": { lat: 3.44, lng: 101.67 },
+      "Sungai Lui": { lat: 3.17, lng: 101.87 },
+      "Bagan Lalang": { lat: 2.6, lng: 101.69 },
+      "Sungai Air Tawar": { lat: 3.84, lng: 100.83 },
+      Jeram: { lat: 3.21, lng: 101.31 },
+    };
+    for (const [name, p] of Object.entries(inside)) expect(covered(p), name).toBe(true);
+    const outside = { Ipoh: { lat: 4.597, lng: 101.09 }, Penang: { lat: 5.414, lng: 100.329 }, Kuantan: { lat: 3.808, lng: 103.326 } };
+    for (const [name, p] of Object.entries(outside)) expect(covered(p), name).toBe(false);
   });
 });
 
