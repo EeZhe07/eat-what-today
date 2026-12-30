@@ -1,46 +1,79 @@
-# Makan Lah 吃啦
+<p align="center">
+  <a href="https://eat-what-today-six.vercel.app"><img src="docs/images/hero.webp" alt="Makan Lah: a covered dish with two eyes peeking out, next to three screens of the app" width="100%"></a>
+</p>
 
-For people who can't decide what to eat. Tap once and get one lunch you can get to, or answer a few quick questions and choose from a short list. English and 中文.
+<h3 align="center">Can't decide what to eat? One tap, one lunch.</h3>
 
-**Status: online with real shops, not shared yet:** https://eat-what-today-six.vercel.app. Shops come live from Google Maps. See "Before anyone gets the link" in `docs/decisions.md`.
+<p align="center">
+  <a href="https://eat-what-today-six.vercel.app"><b>Open Makan Lah 吃啦 →</b></a><br>
+  <sub>Free, with no account and no ads. English and 中文.</sub>
+</p>
 
-## Run it
+<br>
 
-```
-npm install
-npm run dev
-```
+> "Eat what?"<br>
+> "Anything lah."<br>
+> "Nasi lemak?"<br>
+> "Don't want."
 
-It needs a Google key: create `.env.local` with the line `GOOGLE_MAPS_API_KEY=your-key`. That file never goes to GitHub, and the key never reaches the browser.
+Every lunch hour in Malaysia starts like this. **Makan Lah ends it.** It picks a dish you'd actually want, then finds a shop nearby that's open now.
 
-Then open http://localhost:3000. Other commands: `npm test`, `npm run typecheck`, `npm run build`.
+<br>
 
-To work on the screens without using up searches, add the line `NEXT_PUBLIC_SAMPLE_SHOPS=1` to `.env.local` and restart. Shops are then made up and marked "Sample". Tests always use made-up shops.
+## 🎲 Too hungry to think? *Just pick for me*
 
-To check how good Google's shop data is, run `npm run data-check -- --one` (1 search) and `npm run data-check` (30 searches). It prints totals only and saves nothing.
+One dish, one shop, no questions. Tap **Directions** and go.
 
-## Where things are
+<img src="docs/images/pick.webp" alt="The app says Eat this, with a yellow order slip for nasi lemak showing the shop, price, hours and distance" width="100%">
 
-| | |
-|---|---|
-| `data/dishes.json` | The 85 dishes: names, prices, flavours, usual ingredients. `signs` are words in a shop's name that suggest it really sells the dish. `search` is what we ask Google for, when the English name finds the wrong shops. `soldWithPork` is for dishes with no pork in them, sold mostly at places that also sell pork |
-| `data/photos.json` | Which dishes have a real photo, who took it and its licence. The files are in `public/dishes`. The other dishes show a drawing |
-| `data/areas.json` | The 202 areas people can pick, in Kuala Lumpur, Putrajaya, Selangor, Negeri Sembilan, Melaka, Johor, Perak and Penang. Anywhere within 25 km of one of them is covered (`lib/geo.ts`) |
-| `app/opengraph-image.png` | The picture people see when the link is shared, made from `scripts/link-picture.svg` |
-| `app/apple-icon.png`, `public/icon-*.png` | Home screen icons, made from `app/icon.svg` |
-| `lib/strings/en.ts`, `zh.ts` | Every word the app shows |
-| `lib/matchDishes.ts` | Which dishes get suggested. Diet and allergy rules always win |
-| `lib/taste.ts` | What "Did you eat it?" changes |
-| `lib/locate.ts` | Asking the phone where they are, and when to ask again |
-| `lib/homeIcon.ts` | Which phones get the home screen icon tip |
-| `lib/travel.ts` | Walk, MRT/LRT and drive distances |
-| `lib/places.ts` | Where shops come from, and remembering answers during one visit |
-| `lib/google.ts` | Turning Google's answer into our shops: hours, prices, holidays |
-| `app/api/shops/` | Our server's part. The only place that uses the Google key |
-| `lib/config.ts` | Switches: made-up shops, halal |
-| `lib/rankRestaurants.ts` | Filtering and ordering shops |
-| `docs/decisions.md` | What we agreed and why |
+Not feeling it? Say **Not this food** or **Not this shop** and it picks again.
 
-Ingredient, pork and allergy information is general knowledge. A family member looked through the first 45 dishes on 25 December 2026. The 26 dishes added that day went by a rule instead (see `docs/decisions.md`): pork if mostly Chinese shops sell it, no pork if mostly Malay or mamak shops do. The 14 dishes added on 30 December 2026 went by the same rule. Nobody has checked any of it with the shops, and recipes differ from shop to shop.
+<br>
 
-Stations come from data.gov.my (Prasarana GTFS, CC BY 4.0), so there are none outside Klang Valley and "MRT or LRT" is off there. Area positions are approximate and typed by hand; some were corrected with OpenStreetMap (© OpenStreetMap contributors, ODbL).
+## 📝 A bit fussy today? *Help me choose*
+
+Pick a kind of food, a budget, and what you feel like. Rule out what you don't. Then tick the dishes that look good, like on a dim sum order sheet, and get up to five shops, best first.
+
+<img src="docs/images/choose.webp" alt="Three screens: choosing a kind of food, choosing flavours, and ticking a dish from a list with photos" width="100%">
+
+<br>
+
+## 🍜 85 dishes, from satay to xiao long bao
+
+<img src="docs/images/food.webp" alt="Sixteen of the dishes, including satay, sushi, tom yum, banana leaf rice, pho and claypot chicken rice" width="100%">
+
+<br>
+
+## 💚 It knows how you eat
+
+- **Your food rules come first.** Set no pork, vegetarian or allergies once, and dishes that usually break them stay hidden.
+- **It learns what you like.** Tell it 👍 or 👎 after lunch. Good shops come back first, and a dish you just had takes a week off.
+- **It goes your way.** Walk, take the MRT or LRT, or drive.
+- **It keeps things private.** Your settings and history stay on your phone.
+
+<sub>Ingredients are how a dish is usually made, not a promise from the shop. If it matters for your health or faith, please ask them.</sub>
+
+<br>
+
+## 💬 也会说中文
+
+<img src="docs/images/chinese.webp" alt="The same app in Chinese: the home screen, the dish list and an order slip for xiao long bao" width="100%">
+
+Works around towns in **Kuala Lumpur, Putrajaya, Selangor, Negeri Sembilan, Melaka, Johor, Perak and Penang**.
+
+<br>
+
+<p align="center">
+  <b>So, eat what today?</b><br>
+  <a href="https://eat-what-today-six.vercel.app"><b>Let it pick →</b></a>
+</p>
+
+---
+
+<sub>
+
+**For developers:** built with Next.js, React and Tailwind CSS. See [how to run it and where things are](docs/development.md), and [what we decided and why](docs/decisions.md).
+
+**Credits:** the live app gets its shops from Google Maps. Shops in these pictures are made up. Stations come from data.gov.my (Prasarana GTFS, CC BY 4.0). Some area positions were corrected with OpenStreetMap (© OpenStreetMap contributors, ODbL). Dish photos are by the people listed in [photos.json](data/photos.json), each with its licence.
+
+</sub>
