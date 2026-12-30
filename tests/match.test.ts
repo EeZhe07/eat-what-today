@@ -71,6 +71,7 @@ describe("exclusions always win", () => {
     const added: Record<string, Allergy[]> = {
       "mixed-rice": ["peanut"], "nasi-campur": ["peanut"], "pork-noodles": ["seafood"], porridge: ["peanut"],
       "ayam-gepuk": ["seafood", "peanut"], "maggi-goreng": ["peanut"], "nasi-briyani": ["egg", "peanut"], "mee-rebus": ["peanut"], "fish-head-noodles": ["dairy"],
+      "sarawak-laksa": ["peanut"], lontong: ["peanut", "soy"], "nasi-mandi": ["peanut"], "mee-bandung": ["soy"], "roti-john": ["dairy"], "chicken-hor-fun": ["gluten"], "banh-mi": ["dairy"],
     };
     for (const [id, list] of Object.entries(added))
       for (const a of list) expect(dietProblem(getDish(id)!, { ...free, allergies: [a] }), `${id} ${a}`).toBe(a);

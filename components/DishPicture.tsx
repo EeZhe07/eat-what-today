@@ -3,8 +3,8 @@ import type { Dish } from "@/lib/types";
 import { Plate } from "./Plate";
 
 /**
- * A real photo where we have one, otherwise the drawing. Only for choosing food: next to
- * a shop, our photo would look like that shop's own plate. Decorative, like the drawing.
+ * A real photo where we have one, otherwise the drawing. It shows how the dish usually looks,
+ * not that shop's own plate, and the terms page says so. Decorative, like the drawing.
  */
 export function DishPicture({ dish, size }: { dish: Dish; size: number }) {
   const photo = photoOf(dish);

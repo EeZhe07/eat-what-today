@@ -102,6 +102,11 @@ describe("reading the rest of a Google shop", () => {
     expect(says("nasi-briyani", "Test Nasi Beriyani")).toBe(true);
     expect(says("duck-rice", "Test Roasted Duck")).toBe(true);
     expect(says("yong-tau-foo", "Test Hakka Yong Taufu")).toBe(true);
+    // A town's name says where a shop is, not what it sells.
+    expect(says("chicken-hor-fun", "Test Ipoh Burger Cafe")).toBe(false);
+    expect(says("chicken-hor-fun", "Test Ipoh Hor Fun")).toBe(true);
+    expect(says("mee-bandung", "Test Muar Seafood")).toBe(false);
+    expect(says("mee-bandung", "Test Mee Bandung Muar")).toBe(true);
     expect(saysDish(customDish("Cendol"), "Cendol Bakar", [])).toBe(true);
     for (const d of DISHES) expect(d.signs.length, d.id).toBeGreaterThan(0);
   });
