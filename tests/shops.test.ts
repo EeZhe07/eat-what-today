@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DISHES, customDish, getDish } from "@/lib/dishes";
 import { covered, distanceKm, nearestStation, STATIONS, STATION_WALK_M } from "@/lib/geo";
 import { ANY_BUDGET } from "@/lib/matchDishes";
+import { trainNear } from "@/lib/travel";
 import { fairRating, passes, rankRestaurants, type ShopFilter } from "@/lib/rankRestaurants";
 import { clock } from "@/lib/format";
 import { STRINGS } from "@/lib/strings";
@@ -52,6 +53,8 @@ const STATE_BOX: Record<string, [number, number, number, number]> = {
   "Kuala Lumpur": [3.03, 3.25, 101.6, 101.77],
   Putrajaya: [2.88, 2.99, 101.66, 101.73],
   Selangor: [2.58, 3.87, 100.75, 101.98],
+  Melaka: [2.05, 2.55, 101.95, 102.6],
+  Johor: [1.25, 2.9, 102.45, 104.45],
 };
 
 describe("areas", () => {
@@ -80,10 +83,20 @@ describe("areas", () => {
       "Bagan Lalang": { lat: 2.6, lng: 101.69 },
       "Sungai Air Tawar": { lat: 3.84, lng: 100.83 },
       Jeram: { lat: 3.21, lng: 101.31 },
+      "Pulau Sebang": { lat: 2.46, lng: 102.23 },
+      Kukup: { lat: 1.325, lng: 103.443 },
+      Jemaluang: { lat: 2.27, lng: 103.86 },
+      Bekok: { lat: 2.32, lng: 103.15 },
+      "Sungai Rengit": { lat: 1.34, lng: 104.22 },
     };
     for (const [name, p] of Object.entries(inside)) expect(covered(p), name).toBe(true);
     const outside = { Ipoh: { lat: 4.597, lng: 101.09 }, Penang: { lat: 5.414, lng: 100.329 }, Kuantan: { lat: 3.808, lng: 103.326 } };
     for (const [name, p] of Object.entries(outside)) expect(covered(p), name).toBe(false);
+  });
+  it("only offer MRT or LRT where there's a station nearby", () => {
+    const train = (name: string) => trainNear(areas.find((a) => a.name === name)!);
+    expect(["Bangsar", "Kajang", "Klang", "Putrajaya"].map(train)).toEqual([true, true, true, true]);
+    expect(["Sabak Bernam", "Melaka City (Jonker Street)", "Muar", "Johor Bahru (city centre)"].map(train)).toEqual([false, false, false, false]);
   });
 });
 

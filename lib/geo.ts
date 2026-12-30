@@ -16,6 +16,8 @@ export const STATE_ZH: Record<string, string> = {
   "Kuala Lumpur": "吉隆坡",
   Putrajaya: "布城",
   Selangor: "雪兰莪",
+  Melaka: "马六甲",
+  Johor: "柔佛",
 };
 
 /**

@@ -138,7 +138,7 @@ export const en = {
     gpsBusy: "Finding you",
     gpsLabel: "My location",
     gpsFail: "Couldn't get your location. Pick an area below instead.",
-    gpsFar: "We only cover Kuala Lumpur and Selangor for now. Pick an area below instead.",
+    gpsFar: "We only cover Kuala Lumpur, Selangor, Melaka and Johor for now. Pick an area below instead.",
     gpsNote: "We keep your location on this phone. Only a rough spot, to about 100 m, is sent to find shops. We check it again when you use the app later.",
     search: "Or type an area",
     searchHint: "e.g. SS15, Cheras",
@@ -154,6 +154,7 @@ export const en = {
     go: "Use this",
     needPlace: "Pick a place first",
     needWay: "Choose how you're going",
+    noTrain: "There's no MRT or LRT near here, so walk or drive.",
   },
   results: {
     title: (n: number) => (n === 1 ? "One shop fits" : `${n} shops, best first`),

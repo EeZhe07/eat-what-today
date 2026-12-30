@@ -5,10 +5,10 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Header } from "@/components/Header";
 import { placeName } from "@/lib/format";
-import { AREAS as areas, STATE_ZH } from "@/lib/geo";
+import { AREAS as areas, distanceKm, STATE_ZH } from "@/lib/geo";
 import { findMe, isOld, type NoPlace } from "@/lib/locate";
 import { getState, update, useStore, useT, type State } from "@/lib/store";
-import { DRIVE_KM } from "@/lib/travel";
+import { DRIVE_KM, trainNear } from "@/lib/travel";
 import type { Way } from "@/lib/types";
 
 const WAYS: Way[] = ["walk", "train", "drive"];
@@ -48,7 +48,10 @@ export default function WherePage() {
   const byName = q ? areas.filter((a) => a.name.toLowerCase().includes(q) || a.zh.includes(q)) : [];
   const byState = q ? areas.filter((a) => !byName.includes(a) && (a.state.toLowerCase().includes(q) || !!STATE_ZH[a.state]?.includes(q))) : [];
   const matches = [...byName, ...byState];
-  const list = q ? matches : areas.slice(0, 6);
+  // With no search, the areas closest to where they are, so people outside KL see their own.
+  const list = q ? matches : place ? [...areas].sort((a, b) => distanceKm(place, a) - distanceKm(place, b)).slice(0, 6) : areas.slice(0, 6);
+  const noTrain = !!place && !trainNear(place);
+  const trainOff = noTrain && travel?.way === "train";
   const extra = place && !place.gps && !list.some((a) => a.name === place.label) ? areas.filter((a) => a.name === place.label) : [];
 
   const done = () => {
@@ -82,12 +85,13 @@ export default function WherePage() {
         <h2 className="mt-7">{t.where.how}</h2>
         <div className="mt-2 grid grid-cols-3 gap-2">
           {WAYS.map((way) => (
-            <button key={way} className="tile px-3 text-center text-base" aria-pressed={travel?.way === way} onClick={() => set({ travel: { way, driveKm: travel?.driveKm ?? 5 } })}>
+            <button key={way} className="tile px-3 text-center text-base" aria-pressed={travel?.way === way} disabled={way === "train" && noTrain} onClick={() => set({ travel: { way, driveKm: travel?.driveKm ?? 5 } })}>
               {t.where.ways[way]}
             </button>
           ))}
         </div>
-        {travel && <p className="mt-3 leading-snug">{t.where.wayNotes[travel.way]}</p>}
+        {noTrain && <p role="status" className="mt-3 leading-snug">{t.where.noTrain}</p>}
+        {travel && !trainOff && <p className="mt-3 leading-snug">{t.where.wayNotes[travel.way]}</p>}
         {travel?.way === "drive" && (
           <div className="mt-2 flex flex-wrap gap-2">
             {DRIVE_KM.map((km) => (
@@ -97,8 +101,8 @@ export default function WherePage() {
         )}
       </main>
       <div className="sticky bottom-0 mt-auto bg-marble px-5 pb-5 pt-3">
-        <button className="btn btn-main w-full" disabled={!place || !travel} onClick={done}>
-          {!place ? t.where.needPlace : !travel ? t.where.needWay : t.where.go}
+        <button className="btn btn-main w-full" disabled={!place || !travel || trainOff} onClick={done}>
+          {!place ? t.where.needPlace : !travel || trainOff ? t.where.needWay : t.where.go}
         </button>
       </div>
     </>

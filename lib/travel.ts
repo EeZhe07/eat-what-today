@@ -1,9 +1,15 @@
-import type { Travel } from "./types";
+import { distanceKm, STATIONS } from "./geo";
+import type { LatLng, Travel } from "./types";
 
 export const WALK_KM = 1;
 export const TRAIN_KM = 10;
 /** 50 stands for "further is fine". It is also the widest search Google allows. */
 export const DRIVE_KM = [5, 10, 20, 50];
+
+/** Melaka and Johor have no MRT or LRT, so going by train only makes sense near a station. */
+export function trainNear(p: LatLng): boolean {
+  return STATIONS.some((s) => distanceKm(p, s) <= TRAIN_KM);
+}
 
 export interface Reach {
   maxKm: number;
