@@ -47,7 +47,7 @@ describe("where they are now", () => {
   it("says so when the phone won't tell, or they're far away, and never passes the old spot off as new", async () => {
     phoneSays(null);
     expect(await findMe()).toBe("fail");
-    phoneSays({ lat: 5.414, lng: 100.329 });
+    phoneSays({ lat: 6.125, lng: 102.238 });
     expect(await findMe()).toBe("far");
     vi.stubGlobal("navigator", {});
     expect(await findMe()).toBe("fail");

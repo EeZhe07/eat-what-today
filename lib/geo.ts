@@ -11,13 +11,16 @@ export interface Area extends LatLng {
 }
 export const AREAS: Area[] = areaData;
 
-/** So typing a state, in either language, finds its areas. */
-export const STATE_ZH: Record<string, string> = {
-  "Kuala Lumpur": "吉隆坡",
-  Putrajaya: "布城",
-  Selangor: "雪兰莪",
-  Melaka: "马六甲",
-  Johor: "柔佛",
+/** So typing a state, by another name or in Chinese, finds its areas. */
+export const STATE_NAMES: Record<string, string[]> = {
+  "Kuala Lumpur": ["吉隆坡"],
+  Putrajaya: ["布城"],
+  Selangor: ["雪兰莪"],
+  "Negeri Sembilan": ["森美兰"],
+  Melaka: ["malacca", "马六甲"],
+  Johor: ["柔佛"],
+  Perak: ["霹雳"],
+  Penang: ["pulau pinang", "槟城"],
 };
 
 /**

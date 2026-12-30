@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Header } from "@/components/Header";
 import { placeName } from "@/lib/format";
-import { AREAS as areas, distanceKm, STATE_ZH } from "@/lib/geo";
+import { AREAS as areas, distanceKm, STATE_NAMES } from "@/lib/geo";
 import { findMe, isOld, type NoPlace } from "@/lib/locate";
 import { getState, update, useStore, useT, type State } from "@/lib/store";
 import { DRIVE_KM, trainNear } from "@/lib/travel";
@@ -46,7 +46,7 @@ export default function WherePage() {
   const q = text.trim().toLowerCase();
   // Area names first, then the rest of a state they typed.
   const byName = q ? areas.filter((a) => a.name.toLowerCase().includes(q) || a.zh.includes(q)) : [];
-  const byState = q ? areas.filter((a) => !byName.includes(a) && (a.state.toLowerCase().includes(q) || !!STATE_ZH[a.state]?.includes(q))) : [];
+  const byState = q ? areas.filter((a) => !byName.includes(a) && [a.state, ...(STATE_NAMES[a.state] ?? [])].some((n) => n.toLowerCase().includes(q))) : [];
   const matches = [...byName, ...byState];
   // With no search, the areas closest to where they are, so people outside KL see their own.
   const list = q ? matches : place ? [...areas].sort((a, b) => distanceKm(place, a) - distanceKm(place, b)).slice(0, 6) : areas.slice(0, 6);

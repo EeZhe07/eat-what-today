@@ -55,6 +55,9 @@ const STATE_BOX: Record<string, [number, number, number, number]> = {
   Selangor: [2.58, 3.87, 100.75, 101.98],
   Melaka: [2.05, 2.55, 101.95, 102.6],
   Johor: [1.25, 2.9, 102.45, 104.45],
+  "Negeri Sembilan": [2.4, 3.3, 101.75, 102.75],
+  Perak: [3.65, 5.95, 100.35, 101.75],
+  Penang: [5.1, 5.6, 100.15, 100.6],
 };
 
 describe("areas", () => {
@@ -88,15 +91,21 @@ describe("areas", () => {
       Jemaluang: { lat: 2.27, lng: 103.86 },
       Bekok: { lat: 2.32, lng: 103.15 },
       "Sungai Rengit": { lat: 1.34, lng: 104.22 },
+      Lukut: { lat: 2.575, lng: 101.82 },
+      "Kuala Sepetang": { lat: 4.835, lng: 100.63 },
+      "Hutan Melintang": { lat: 3.88, lng: 100.93 },
+      "Kuala Kurau": { lat: 5.01, lng: 100.43 },
+      "Teluk Kumbar": { lat: 5.285, lng: 100.225 },
+      "Sungai Bakap": { lat: 5.22, lng: 100.5 },
     };
     for (const [name, p] of Object.entries(inside)) expect(covered(p), name).toBe(true);
-    const outside = { Ipoh: { lat: 4.597, lng: 101.09 }, Penang: { lat: 5.414, lng: 100.329 }, Kuantan: { lat: 3.808, lng: 103.326 } };
+    const outside = { "Alor Setar": { lat: 6.12, lng: 100.37 }, "Kota Bharu": { lat: 6.125, lng: 102.238 }, Kuantan: { lat: 3.808, lng: 103.326 } };
     for (const [name, p] of Object.entries(outside)) expect(covered(p), name).toBe(false);
   });
   it("only offer MRT or LRT where there's a station nearby", () => {
     const train = (name: string) => trainNear(areas.find((a) => a.name === name)!);
     expect(["Bangsar", "Kajang", "Klang", "Putrajaya"].map(train)).toEqual([true, true, true, true]);
-    expect(["Sabak Bernam", "Melaka City (Jonker Street)", "Muar", "Johor Bahru (city centre)"].map(train)).toEqual([false, false, false, false]);
+    expect(["Sabak Bernam", "Melaka City (Jonker Street)", "Muar", "Johor Bahru (city centre)", "Seremban", "Ipoh", "George Town"].map(train)).toEqual([false, false, false, false, false, false, false]);
   });
 });
 
