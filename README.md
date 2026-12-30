@@ -23,7 +23,7 @@ To check how good Google's shop data is, run `npm run data-check -- --one` (1 se
 
 | | |
 |---|---|
-| `data/dishes.json` | The 71 dishes: names, prices, flavours, usual ingredients. `signs` are words in a shop's name that suggest it really sells the dish. `search` is what we ask Google for, when the English name finds the wrong shops. `soldWithPork` is for dishes with no pork in them, sold mostly at places that also sell pork |
+| `data/dishes.json` | The 85 dishes: names, prices, flavours, usual ingredients. `signs` are words in a shop's name that suggest it really sells the dish. `search` is what we ask Google for, when the English name finds the wrong shops. `soldWithPork` is for dishes with no pork in them, sold mostly at places that also sell pork |
 | `data/photos.json` | Which dishes have a real photo, who took it and its licence. The files are in `public/dishes`. The other dishes show a drawing |
 | `data/areas.json` | The 202 areas people can pick, in Kuala Lumpur, Putrajaya, Selangor, Negeri Sembilan, Melaka, Johor, Perak and Penang. Anywhere within 25 km of one of them is covered (`lib/geo.ts`) |
 | `app/opengraph-image.png` | The picture people see when the link is shared, made from `scripts/link-picture.svg` |
@@ -41,6 +41,6 @@ To check how good Google's shop data is, run `npm run data-check -- --one` (1 se
 | `lib/rankRestaurants.ts` | Filtering and ordering shops |
 | `docs/decisions.md` | What we agreed and why |
 
-Ingredient, pork and allergy information is general knowledge. A family member looked through the first 45 dishes on 25 December 2026. The 26 dishes added that day went by a rule instead (see `docs/decisions.md`): pork if mostly Chinese shops sell it, no pork if mostly Malay or mamak shops do. Nobody has checked any of it with the shops, and recipes differ from shop to shop.
+Ingredient, pork and allergy information is general knowledge. A family member looked through the first 45 dishes on 25 December 2026. The 26 dishes added that day went by a rule instead (see `docs/decisions.md`): pork if mostly Chinese shops sell it, no pork if mostly Malay or mamak shops do. The 14 dishes added on 30 December 2026 went by the same rule. Nobody has checked any of it with the shops, and recipes differ from shop to shop.
 
 Stations come from data.gov.my (Prasarana GTFS, CC BY 4.0), so there are none outside Klang Valley and "MRT or LRT" is off there. Area positions are approximate and typed by hand; some were corrected with OpenStreetMap (© OpenStreetMap contributors, ODbL).
