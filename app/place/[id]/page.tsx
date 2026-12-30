@@ -4,7 +4,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { GoogleCredit } from "@/components/GoogleCredit";
 import { Header } from "@/components/Header";
-import { Plate } from "@/components/Plate";
+import { DishPicture } from "@/components/DishPicture";
 import { ShopActions } from "@/components/ShopActions";
 import { SampleTag, ShopFacts } from "@/components/ShopFacts";
 import { Trouble } from "@/components/Trouble";
@@ -70,7 +70,7 @@ export default function PlacePage() {
       <main className="px-5 pb-6">
         <div className="flex items-start justify-between gap-4">
           <h1>{shop.name}{shop.sample && <SampleTag />}</h1>
-          <Plate dish={dish} size={76} />
+          <DishPicture dish={dish} size={76} />
         </div>
         <p className="mt-1 text-lg font-semibold text-jade">{t.shop[shop.named || liked ? "serves" : "mayServe"](dishName(dish, lang))}</p>
         <p className="mb-4 leading-snug">{dishLine(dish, t, lang)}</p>

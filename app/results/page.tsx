@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { GoogleCredit } from "@/components/GoogleCredit";
 import { Header } from "@/components/Header";
-import { Plate } from "@/components/Plate";
+import { DishPicture } from "@/components/DishPicture";
 import { SampleTag, ShopFacts } from "@/components/ShopFacts";
 import { Trouble } from "@/components/Trouble";
 import { getDish } from "@/lib/dishes";
@@ -191,7 +191,7 @@ function ShopCard({ shop, serves, liked, now, best = false }: { shop: Restaurant
             {liked && <p className="mb-1.5 font-semibold leading-snug">{t.ate.here}</p>}
             <ShopFacts shop={shop} now={now} />
           </div>
-          <Plate dish={dish} size={best ? 72 : 52} />
+          <DishPicture dish={dish} size={best ? 72 : 52} />
         </div>
       </Link>
     </li>

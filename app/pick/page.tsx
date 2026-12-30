@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { GoogleCredit } from "@/components/GoogleCredit";
 import { Header } from "@/components/Header";
 import { Slip } from "@/components/OrderChit";
-import { Plate } from "@/components/Plate";
+import { DishPicture } from "@/components/DishPicture";
 import { ShopActions } from "@/components/ShopActions";
 import { SampleTag } from "@/components/ShopFacts";
 import { Trouble } from "@/components/Trouble";
@@ -141,7 +141,7 @@ export default function PickPage() {
           <div className="my-5 -rotate-1">
             <Slip lines={[]}>
               <div className="flex items-center gap-4">
-                <Plate dish={trouble.dish} size={92} />
+                <DishPicture dish={trouble.dish} size={92} />
                 <div className="min-w-0">
                   <p className="pen text-[2.75rem] leading-[0.95]">{dishName(trouble.dish, lang)}</p>
                   {other && <p lang={lang === "zh" ? "en" : "zh-Hans"} className="mt-1 font-semibold">{other}</p>}
@@ -195,7 +195,7 @@ export default function PickPage() {
             className="flex flex-col-reverse gap-3 pt-6"
           >
             <div className="flex items-center gap-4">
-              <Plate dish={dish} size={92} />
+              <DishPicture dish={dish} size={92} />
               <div className="min-w-0">
                 <p className="pen pen-write text-[2.75rem] leading-[0.95]">{dishName(dish, lang)}</p>
                 {other && <p lang={lang === "zh" ? "en" : "zh-Hans"} className="mt-1 font-semibold">{other}</p>}

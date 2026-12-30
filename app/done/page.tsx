@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { GoogleCredit } from "@/components/GoogleCredit";
 import { Header } from "@/components/Header";
 import { Slip } from "@/components/OrderChit";
-import { Plate } from "@/components/Plate";
+import { DishPicture } from "@/components/DishPicture";
 import { getDish } from "@/lib/dishes";
 import { dishName, hoursText } from "@/lib/format";
 import { directionsUrl, searchUrl } from "@/lib/mapsLinks";
@@ -44,7 +44,7 @@ export default function DonePage() {
             ]}
             foot={<GoogleCredit shops={[shop]} className="rotate-1" />}
           />
-          <div className="absolute bottom-3 left-5"><Plate dish={dish} size={56} /></div>
+          <div className="absolute bottom-3 left-5"><DishPicture dish={dish} size={56} /></div>
           <span className="stamp">{t.done.stamp}</span>
         </div>
         {decision.how === "delivery" && (
