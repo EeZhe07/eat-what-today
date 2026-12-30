@@ -18,7 +18,7 @@ import { shopKey } from "@/lib/shopId";
 import { update, useReady, useStore, useT } from "@/lib/store";
 import { goodShops } from "@/lib/taste";
 import { klNow } from "@/lib/time";
-import { reach } from "@/lib/travel";
+import { canGo, reach } from "@/lib/travel";
 import type { Restaurant, Travel } from "@/lib/types";
 
 const WIDER: Record<number, number> = { 5: 10, 10: 20, 20: 50 };
@@ -36,6 +36,8 @@ export default function ResultsPage() {
   const ids = order.dishes.join("|");
   const set = !!place && !!travel;
   const maxKm = travel ? reach(travel).maxKm : 0;
+  // No MRT or LRT here, so ask how they're going before spending any searches.
+  const wayOk = !place || !travel || canGo(travel, place);
   // One answer per search. A slow answer to an older question is ignored.
   const search = [ids, place?.lat, place?.lng, maxKm, closedToo, tries].join(" ");
 
@@ -56,6 +58,11 @@ export default function ResultsPage() {
       });
       return () => { current = false; };
     }
+    if (!wayOk) {
+      update(() => ({ whereNext: "/results" }));
+      router.replace("/where");
+      return;
+    }
     const dishes = ids.split("|").flatMap((id) => getDish(id) ?? []);
     Promise.allSettled(dishes.map((d) => places.search(d, place, { maxKm, openOnly: !closedToo }))).then((r) => {
       if (!current) return;
@@ -68,7 +75,7 @@ export default function ResultsPage() {
       });
     });
     return () => { current = false; };
-  }, [ready, ids, place, set, maxKm, closedToo, search, router]);
+  }, [ready, ids, place, set, maxKm, wayOk, closedToo, search, router]);
 
   if (!ready) return <Header />;
   if (!ids)

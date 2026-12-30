@@ -120,7 +120,7 @@ export const zh: Strings = {
     gpsBusy: "正在找你的位置",
     gpsLabel: "我的位置",
     gpsFail: "找不到你的位置，请在下面选一个地区。",
-    gpsFar: "你不在巴生谷，请在下面选一个地区。",
+    gpsFar: "目前只有吉隆坡、雪兰莪、森美兰、马六甲、柔佛、霹雳和槟城，请在下面选一个地区。",
     gpsNote: "你的位置只存在这台手机里。找店的时候，只会送出大概的位置，误差约 100 米。以后用这个 app 的时候，会再看一次你在哪里。",
     search: "或者写地区",
     searchHint: "例如：加影、SS15",
@@ -136,6 +136,7 @@ export const zh: Strings = {
     go: "就这样",
     needPlace: "先选一个地点",
     needWay: "选一下你怎么去",
+    noTrain: "这附近没有 MRT 或 LRT，请选走路或开车。",
   },
   results: {
     title: (n) => (n === 1 ? "有一家符合" : `${n} 家店，最好的在前面`),

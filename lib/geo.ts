@@ -1,10 +1,40 @@
+import areaData from "@/data/areas.json";
 import stationData from "@/data/stations.json";
 import type { LatLng } from "./types";
 
 export const STATIONS: (LatLng & { name: string })[] = stationData.stations;
 
-export const KL = { lat: 3.139, lng: 101.6869 };
-export const KLANG_VALLEY_KM = 60;
+export interface Area extends LatLng {
+  name: string;
+  zh: string;
+  state: string;
+  /** Short names people type, such as JB. */
+  also?: string[];
+}
+export const AREAS: Area[] = areaData;
+
+/** So typing a state, by another name or in Chinese, finds its areas. */
+export const STATE_NAMES: Record<string, string[]> = {
+  "Kuala Lumpur": ["kl", "吉隆坡"],
+  Putrajaya: ["布城"],
+  Selangor: ["雪兰莪"],
+  "Negeri Sembilan": ["森美兰"],
+  Melaka: ["malacca", "马六甲"],
+  Johor: ["柔佛"],
+  Perak: ["霹雳"],
+  Penang: ["pulau pinang", "槟城"],
+};
+
+/**
+ * We cover a spot when one of our areas is this close. Every town in the states we cover
+ * is closer than this to an area, so the edge follows the areas, not a circle round KL.
+ * It reaches a little over some borders, such as into Kedah, which does no harm.
+ */
+export const COVER_KM = 25;
+
+export function covered(p: LatLng, slackKm = 0): boolean {
+  return AREAS.some((a) => distanceKm(p, a) <= COVER_KM + slackKm);
+}
 
 /** "Near MRT/LRT" means within this many metres, in a straight line. */
 export const STATION_WALK_M = 800;
