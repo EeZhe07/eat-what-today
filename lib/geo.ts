@@ -8,12 +8,14 @@ export interface Area extends LatLng {
   name: string;
   zh: string;
   state: string;
+  /** Short names people type, such as JB. */
+  also?: string[];
 }
 export const AREAS: Area[] = areaData;
 
 /** So typing a state, by another name or in Chinese, finds its areas. */
 export const STATE_NAMES: Record<string, string[]> = {
-  "Kuala Lumpur": ["吉隆坡"],
+  "Kuala Lumpur": ["kl", "吉隆坡"],
   Putrajaya: ["布城"],
   Selangor: ["雪兰莪"],
   "Negeri Sembilan": ["森美兰"],
@@ -26,7 +28,7 @@ export const STATE_NAMES: Record<string, string[]> = {
 /**
  * We cover a spot when one of our areas is this close. Every town in the states we cover
  * is closer than this to an area, so the edge follows the areas, not a circle round KL.
- * It reaches a little over some borders, such as Seremban, which does no harm.
+ * It reaches a little over some borders, such as into Kedah, which does no harm.
  */
 export const COVER_KM = 25;
 

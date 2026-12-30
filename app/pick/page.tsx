@@ -18,7 +18,7 @@ import { places, type Problem } from "@/lib/places";
 import { EMPTY_ORDER, getState, recentDishes, update, useReady, useStore, useT, type Pick } from "@/lib/store";
 import { badShops, goodShops, tasteScore } from "@/lib/taste";
 import { klNow } from "@/lib/time";
-import { reach } from "@/lib/travel";
+import { canGo, reach } from "@/lib/travel";
 import type { Dish, Restaurant } from "@/lib/types";
 
 const PATIENCE = 3;
@@ -53,6 +53,11 @@ export default function PickPage() {
     }
     const s = getState();
     if (!s.place || !s.travel) return;
+    if (!canGo(s.travel, s.place)) {
+      // No MRT or LRT here, so ask how they're going before spending any searches.
+      update(() => ({ pick: null, whereNext: "/pick" }));
+      return router.replace("/where");
+    }
     setMode("busy");
     const noDishes = from.noDishes ?? [];
     const noShops = from.noShops ?? [];

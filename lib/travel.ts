@@ -11,6 +11,11 @@ export function trainNear(p: LatLng): boolean {
   return STATIONS.some((s) => distanceKm(p, s) <= TRAIN_KM);
 }
 
+/** False when they go by train and are now somewhere with no MRT or LRT, such as on a trip to Ipoh. */
+export function canGo(travel: Travel, p: LatLng): boolean {
+  return travel.way !== "train" || trainNear(p);
+}
+
 export interface Reach {
   maxKm: number;
   nearStation: boolean;

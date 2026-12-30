@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DISHES, customDish, getDish } from "@/lib/dishes";
 import { covered, distanceKm, nearestStation, STATIONS, STATION_WALK_M } from "@/lib/geo";
 import { ANY_BUDGET } from "@/lib/matchDishes";
-import { trainNear } from "@/lib/travel";
+import { canGo, trainNear } from "@/lib/travel";
 import { fairRating, passes, rankRestaurants, type ShopFilter } from "@/lib/rankRestaurants";
 import { clock } from "@/lib/format";
 import { STRINGS } from "@/lib/strings";
@@ -102,6 +102,13 @@ describe("areas", () => {
     const outside = { "Alor Setar": { lat: 6.12, lng: 100.37 }, "Kota Bharu": { lat: 6.125, lng: 102.238 }, Kuantan: { lat: 3.808, lng: 103.326 } };
     for (const [name, p] of Object.entries(outside)) expect(covered(p), name).toBe(false);
   });
+  it("ask someone who goes by train again when they're somewhere without one", () => {
+    const at = (name: string) => areas.find((a) => a.name === name)!;
+    expect(canGo({ way: "train", driveKm: 5 }, at("Kajang"))).toBe(true);
+    expect(canGo({ way: "train", driveKm: 5 }, at("Ipoh"))).toBe(false);
+    expect(canGo({ way: "walk", driveKm: 5 }, at("Ipoh"))).toBe(true);
+    expect(canGo({ way: "drive", driveKm: 5 }, at("Ipoh"))).toBe(true);
+  });
   it("only offer MRT or LRT where there's a station nearby", () => {
     const train = (name: string) => trainNear(areas.find((a) => a.name === name)!);
     expect(["Bangsar", "Kajang", "Klang", "Putrajaya"].map(train)).toEqual([true, true, true, true]);
@@ -132,7 +139,8 @@ describe("sample shops", () => {
       for (const d of DISHES) some += (await places.search(d, area)).some((s) => s.distanceKm <= 5) ? 1 : 0;
       expect(some, area.name).toBeGreaterThan(DISHES.length * 0.9);
     }
-  });
+    // Every area times every dish: slow, more so while a build is running.
+  }, 30_000);
 });
 
 describe("ranking", () => {
