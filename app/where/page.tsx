@@ -100,7 +100,7 @@ export default function WherePage() {
           </div>
         )}
       </main>
-      <div className="sticky bottom-0 mt-auto bg-marble px-5 pb-5 pt-3">
+      <div className="dock">
         <button className="btn btn-main w-full" disabled={!place || !travel || trainOff} onClick={done}>
           {!place ? t.where.needPlace : !travel || trainOff ? t.where.needWay : t.where.go}
         </button>

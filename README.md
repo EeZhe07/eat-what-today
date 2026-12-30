@@ -24,7 +24,7 @@ Every lunch hour in Malaysia starts like this. **Makan Lah ends it.** It picks a
 
 One dish, one shop, no questions. Tap **Directions** and go.
 
-<img src="docs/images/pick.webp" alt="The app says Eat this, with a yellow order slip for nasi lemak showing the shop, price, hours and distance" width="100%">
+<img src="docs/images/pick.webp" alt="The red Just pick for me button with the covered dish, then the answer: Eat this, a plate of nasi lemak, and a yellow order slip showing the shop, price, hours and distance" width="100%">
 
 Not feeling it? Say **Not this food** or **Not this shop** and it picks again.
 

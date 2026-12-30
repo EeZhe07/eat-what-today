@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { GoogleCredit } from "@/components/GoogleCredit";
 import { Header } from "@/components/Header";
 import { DishPicture } from "@/components/DishPicture";
+import { SaveMark } from "@/components/SaveMark";
 import { ShopActions } from "@/components/ShopActions";
 import { SampleTag, ShopFacts } from "@/components/ShopFacts";
 import { Trouble } from "@/components/Trouble";
@@ -70,7 +71,7 @@ export default function PlacePage() {
       <main className="px-5 pb-6">
         <div className="flex items-start justify-between gap-4">
           <h1>{shop.name}{shop.sample && <SampleTag />}</h1>
-          <DishPicture dish={dish} size={76} />
+          <DishPicture dish={dish} size={96} />
         </div>
         <p className="mt-1 text-lg font-semibold text-jade">{t.shop[shop.named || liked ? "serves" : "mayServe"](dishName(dish, lang))}</p>
         <p className="mb-4 leading-snug">{dishLine(dish, t, lang)}</p>
@@ -78,7 +79,8 @@ export default function PlacePage() {
         {!shop.named && !liked && <p className="mb-4 font-semibold leading-snug">{t.shop.unsure(dishName(dish, lang))}</p>}
         <ShopFacts shop={shop} now={now} />
         {shop.address && <p className="mt-0.5 leading-snug text-ink-soft">{shop.address}</p>}
-        <button className="link mt-1" aria-pressed={saved} onClick={() => update((s) => ({ savedShops: toggle(s.savedShops, shop.id) }))}>
+        <button className="mt-2 flex min-h-11 items-center gap-2 font-semibold" aria-pressed={saved} onClick={() => update((s) => ({ savedShops: toggle(s.savedShops, shop.id) }))}>
+          <SaveMark on={saved} />
           {saved ? t.shop.saved : t.shop.save}
         </button>
 
@@ -103,7 +105,7 @@ export default function PlacePage() {
         </table>}
         <div className="mt-4"><GoogleCredit shops={[shop]} /></div>
       </main>
-      <div className="sticky bottom-0 mt-auto bg-marble px-5 pb-5 pt-3"><ShopActions shop={shop} /></div>
+      <div className="dock"><ShopActions shop={shop} /></div>
     </>
   );
 }

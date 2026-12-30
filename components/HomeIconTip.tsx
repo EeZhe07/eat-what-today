@@ -12,7 +12,7 @@ export function HomeIconTip({ onHide }: { onHide?: () => void }) {
   if (!phone) return null;
 
   return (
-    <section className="mt-3 rounded-xl bg-white p-4">
+    <section className="mt-3 rounded-2xl bg-white p-4">
       <div className="flex items-center gap-3">
         <img src="/icon-192.png" alt="" width={52} height={52} className="flex-none rounded-xl" />
         <div className="min-w-0">

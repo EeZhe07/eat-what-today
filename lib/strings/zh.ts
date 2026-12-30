@@ -200,7 +200,8 @@ export const zh: Strings = {
   },
   pick: {
     loading: "正在帮你选",
-    title: "就吃这个！",
+    // The invisible \u200b is where the big heading may break.
+    title: "就吃\u200b这个！",
     notFood: "不要这道菜",
     notShop: "不要这家店",
     details: "店家资料",

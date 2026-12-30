@@ -59,7 +59,7 @@ export function OrderChit({ fresh = [], children }: { fresh?: Field[]; children?
     lines.push({ label: t.chit.dish, value: order.dishes.flatMap((id) => { const d = getDish(id); return d ? dishName(d, lang) : []; }).join(t.comma), writeAt: write("dish"), wrap: true });
 
   return (
-    <div className="sticky bottom-0 z-20 mt-auto pt-6">
+    <div className="slip-dock sticky bottom-0 z-20 mt-auto pt-6">
       <Slip lines={lines} className="pb-[max(1rem,env(safe-area-inset-bottom))]">
         {children && <div className="mt-4">{children}</div>}
       </Slip>

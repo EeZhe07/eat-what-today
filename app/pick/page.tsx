@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { GoogleCredit } from "@/components/GoogleCredit";
 import { Header } from "@/components/Header";
 import { Slip } from "@/components/OrderChit";
-import { DishPicture } from "@/components/DishPicture";
+import { Served } from "@/components/Served";
 import { ShopActions } from "@/components/ShopActions";
 import { SampleTag } from "@/components/ShopFacts";
 import { Trouble } from "@/components/Trouble";
@@ -19,7 +19,7 @@ import { EMPTY_ORDER, getState, recentDishes, update, useReady, useStore, useT, 
 import { badShops, goodShops, tasteScore } from "@/lib/taste";
 import { klNow } from "@/lib/time";
 import { canGo, reach } from "@/lib/travel";
-import type { Dish, Restaurant } from "@/lib/types";
+import type { Dish, Lang, Restaurant } from "@/lib/types";
 
 const PATIENCE = 3;
 
@@ -142,18 +142,11 @@ export default function PickPage() {
       <>
         <Header />
         <main className="px-5">
-          <h1>{t.pick.title}</h1>
-          <div className="my-5 -rotate-1">
-            <Slip lines={[]}>
-              <div className="flex items-center gap-4">
-                <DishPicture dish={trouble.dish} size={92} />
-                <div className="min-w-0">
-                  <p className="pen text-[2.75rem] leading-[0.95]">{dishName(trouble.dish, lang)}</p>
-                  {other && <p lang={lang === "zh" ? "en" : "zh-Hans"} className="mt-1 font-semibold">{other}</p>}
-                </div>
-              </div>
-            </Slip>
-          </div>
+          <Served title={t.pick.title} dish={trouble.dish} uncover>
+            <div className="slip-lift mb-5 -rotate-1">
+              <Slip lines={[]}><DishNames name={dishName(trouble.dish, lang)} other={other} lang={lang} /></Slip>
+            </div>
+          </Served>
           {why && <p className="mb-4 text-lg font-semibold leading-snug">{why}</p>}
           <Trouble problem={trouble.problem} dishes={[trouble.dish]} retry={() => run(pick ?? {}, trouble.dish.id)} />
         </main>
@@ -177,7 +170,7 @@ export default function PickPage() {
     );
 
   if (mode === "finding" || mode === "busy" || !dish || !shop || !place || !travel)
-    return (<><Header /><p role="status" className="px-5 text-lg">{mode === "finding" ? t.where.gpsBusy : t.pick.loading}</p></>);
+    return (<><Header /><main className="px-5"><Served title={mode === "finding" ? t.where.gpsBusy : t.pick.loading} /></main></>);
 
   const other = dishOtherName(dish, lang);
   const liked = goodShops(history).has(shop.id);
@@ -186,28 +179,23 @@ export default function PickPage() {
     <>
       <Header />
       <main className="flex flex-1 flex-col px-5 pb-6">
-        <h1>{t.pick.title}</h1>
-        {pick.switched && <p role="status" className="mt-2 leading-snug">{t.pick.switched}</p>}
-        <div className="my-5 -rotate-1" key={shop.id}>
-          <Slip
-            lines={[
-              { label: t.chit.shop, value: shop.name, writeAt: 0.45 },
-              { label: t.chit.price, value: priceText(shop, t), writeAt: 0.65 },
-              { label: t.chit.open, value: hoursText(shop, now, t), writeAt: 0.85 },
-              { label: t.chit.near, value: distanceText(shop, travel, t), writeAt: 1.05, wrap: true },
-            ]}
-            foot={<GoogleCredit shops={[shop]} className="rotate-1" />}
-            className="flex flex-col-reverse gap-3 pt-6"
-          >
-            <div className="flex items-center gap-4">
-              <DishPicture dish={dish} size={92} />
-              <div className="min-w-0">
-                <p className="pen pen-write text-[2.75rem] leading-[0.95]">{dishName(dish, lang)}</p>
-                {other && <p lang={lang === "zh" ? "en" : "zh-Hans"} className="mt-1 font-semibold">{other}</p>}
-              </div>
-            </div>
-          </Slip>
-        </div>
+        <Served title={t.pick.title} dish={dish} uncover key={shop.id}>
+          <div className="slip-lift mb-5 -rotate-1">
+            <Slip
+              lines={[
+                { label: t.chit.shop, value: shop.name, writeAt: 0.95 },
+                { label: t.chit.price, value: priceText(shop, t), writeAt: 1.15 },
+                { label: t.chit.open, value: hoursText(shop, now, t), writeAt: 1.35 },
+                { label: t.chit.near, value: distanceText(shop, travel, t), writeAt: 1.55, wrap: true },
+              ]}
+              foot={<GoogleCredit shops={[shop]} className="rotate-1" />}
+              className="flex flex-col-reverse gap-3"
+            >
+              <DishNames name={dishName(dish, lang)} other={other} lang={lang} writeAt={0.5} />
+            </Slip>
+          </div>
+        </Served>
+        {pick.switched && <p role="status" className="mb-2 font-semibold leading-snug">{t.pick.switched}</p>}
         {why && <p className="text-lg font-semibold leading-snug">{why}</p>}
         <p className="text-lg leading-snug">{dishLine(dish, t, lang)}</p>
         {!shop.named && !liked && <p className="mt-2 font-semibold leading-snug">{t.shop.unsure(dishName(dish, lang))}</p>}
@@ -225,5 +213,14 @@ export default function PickPage() {
         <span className="sr-only">{travelText(travel, place, t, lang)}</span>
       </main>
     </>
+  );
+}
+
+function DishNames({ name, other, lang, writeAt }: { name: string; other: string; lang: Lang; writeAt?: number }) {
+  return (
+    <div className="pt-3">
+      <p className={`pen text-[2.75rem] leading-[0.95] ${writeAt === undefined ? "" : "pen-write"}`} style={writeAt ? { animationDelay: `${writeAt}s` } : undefined}>{name}</p>
+      {other && <p lang={lang === "zh" ? "en" : "zh-Hans"} className="mt-1 font-semibold">{other}</p>}
+    </div>
   );
 }

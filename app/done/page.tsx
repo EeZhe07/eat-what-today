@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { GoogleCredit } from "@/components/GoogleCredit";
 import { Header } from "@/components/Header";
 import { Slip } from "@/components/OrderChit";
-import { DishPicture } from "@/components/DishPicture";
+import { Served } from "@/components/Served";
 import { getDish } from "@/lib/dishes";
 import { dishName, hoursText } from "@/lib/format";
 import { directionsUrl, searchUrl } from "@/lib/mapsLinks";
@@ -33,20 +33,20 @@ export default function DonePage() {
     <>
       <Header />
       <main className="flex flex-1 flex-col px-5 pb-6">
-        <h1 className="text-[2.75rem]">{t.done.title}</h1>
-        <div className="relative my-6 -rotate-1">
-          <Slip
-            className="pb-20"
-            lines={[
-              { label: t.chit.dish, value: dishName(dish, lang) },
-              { label: t.chit.shop, value: shop.name },
-              { label: t.chit.open, value: hoursText(shop, now, t) },
-            ]}
-            foot={<GoogleCredit shops={[shop]} className="rotate-1" />}
-          />
-          <div className="absolute bottom-3 left-5"><DishPicture dish={dish} size={56} /></div>
-          <span className="stamp">{t.done.stamp}</span>
-        </div>
+        <Served title={t.done.title} dish={dish}>
+          <div className="slip-lift relative mb-6 -rotate-1">
+            <Slip
+              className="pb-20 pt-9"
+              lines={[
+                { label: t.chit.dish, value: dishName(dish, lang) },
+                { label: t.chit.shop, value: shop.name },
+                { label: t.chit.open, value: hoursText(shop, now, t) },
+              ]}
+              foot={<GoogleCredit shops={[shop]} className="rotate-1" />}
+            />
+            <span className="stamp">{t.done.stamp}</span>
+          </div>
+        </Served>
         {decision.how === "delivery" && (
           <p role="status" className="mb-3 text-lg font-semibold leading-snug">
             {window.location.hash === "#type" ? t.done.copyFail(shop.name) : t.done.copied(shop.name)}

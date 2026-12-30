@@ -6,6 +6,7 @@ import { useMemo } from "react";
 import { DishPicture } from "@/components/DishPicture";
 import { Header } from "@/components/Header";
 import { OrderChit } from "@/components/OrderChit";
+import { SaveMark } from "@/components/SaveMark";
 import { customDish, getDish } from "@/lib/dishes";
 import { blockedText, dishLine, dishName, dishOtherName, likedText } from "@/lib/format";
 import { ANY_BUDGET, dietProblem, findByText, LIST_SIZE, matchDishes, type DishMatch } from "@/lib/matchDishes";
@@ -110,10 +111,10 @@ export default function DishesPage() {
             const other = dishOtherName(dish, lang);
             const why = likedText(state.history, dish, t, lang, asked || !!offBudget);
             return (
-              <li key={dish.id} className={`relative -mx-2 border-b border-marble-deep px-2 py-3 ${on ? "bg-white" : ""}`}>
+              <li key={dish.id} className={`relative -mx-2.5 border-b px-2.5 py-3.5 ${on ? "rounded-2xl border-transparent bg-white" : "border-marble-deep"}`}>
                 <button className="absolute inset-0" role="checkbox" aria-checked={on} aria-label={name} disabled={full} onClick={() => tick(dish.id)} />
                 <div className={`pointer-events-none flex gap-3 ${full ? "opacity-55" : ""}`}>
-                  <DishPicture dish={dish} size={80} />
+                  <DishPicture dish={dish} size={88} />
                   <div className="min-w-0 flex-1">
                     <h2 className="text-xl leading-tight">
                       {name} {other && <span lang={lang === "zh" ? "en" : "zh-Hans"} className="inline-block text-base font-medium text-ink-soft">{other}</span>}
@@ -126,11 +127,12 @@ export default function DishesPage() {
                         {offBudget && <strong className="block text-ink">{t.dishes[offBudget]}</strong>}
                       </span>
                       <button
-                        className="link pointer-events-auto relative -my-2 px-2 text-ink"
+                        className="pointer-events-auto relative -my-2 flex min-h-11 items-center gap-1.5 px-2 font-semibold text-ink"
                         aria-pressed={saved}
                         aria-label={`${saved ? t.dishes.saved : t.dishes.save} ${name}`}
                         onClick={() => update((s) => ({ savedDishes: toggle(s.savedDishes, dish.id) }))}
                       >
+                        <SaveMark on={saved} />
                         {saved ? t.dishes.saved : t.dishes.save}
                       </button>
                     </p>
@@ -156,7 +158,7 @@ export default function DishesPage() {
 /** Like the boxes on a dim sum order sheet, ticked with a pen. */
 function TickBox({ on }: { on: boolean }) {
   return (
-    <svg viewBox="0 0 34 34" className="mt-1 size-9 flex-none overflow-visible" fill="none" aria-hidden="true">
+    <svg viewBox="0 0 34 34" className="size-9 flex-none overflow-visible" fill="none" aria-hidden="true">
       <rect x="4" y="6" width="24" height="24" fill="#fff" stroke="#47625a" strokeWidth="2" />
       {on && <path d="M8 18c2 2 4 5 6 8 4-9 9-17 18-24" stroke="#2239a4" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />}
     </svg>
